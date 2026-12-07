@@ -153,13 +153,13 @@ function start(fresh){
 $("open").onclick=function(){start(true)};
 addEventListener("keydown",function(e){if(e.key==="Enter"&&G&&!G.startAt&&$("host").classList.contains("lobbyon")){e.preventDefault();$("now").click()}});
 // при открытии страницы: нет игры или закончилась — открываем новую.
-// Игра уже открыта или идёт — сами не подключаемся, ведущий выбирает: продолжить (вкладка закрылась случайно) или новая игра (старая закроется у всех).
+// Лобби открыто — сразу на главный экран. Игра уже идёт — сами не подключаемся, ведущий выбирает: продолжить (вкладка закрылась случайно) или новая игра (старая закроется у всех).
 function choose(t){$("open").style.display="none";$("err").textContent="";$("chtx").textContent=t;$("choose").style.display="block"}
 $("cont").onclick=function(){$("choose").style.display="none";start(false)};
 $("fresh").onclick=function(){$("choose").style.display="none";start(true)};
 if(K){$("err").textContent="Загрузка…";api("qstate").then(function(s){var g=s&&s.g,live=g&&g.gid&&(!g.startAt||s.now<g.startAt+g.n*(g.T+g.R)+120000);
   if(!live){start(true);return}
-  if(!g.startAt){choose("Лобби уже открыто — игроки могли войти.");return}
+  if(!g.startAt){start(false);return}   // лобби открыто, игра не начата — сразу главный экран с QR (вошедшие игроки остаются)
   var k=Math.floor((s.now-g.startAt)/(g.T+g.R))+1;choose(s.now<g.startAt?"Игра запущена, идёт отсчёт.":k<=g.n?"Сейчас идёт игра: вопрос "+k+" из "+g.n+".":"Игра закончилась, на экране итоги.")})
   .catch(function(){$("err").textContent="Нет связи с сервером. Нажмите «Открыть игру»."})}
 $("now").onclick=function(){api("qstart","&delay=16").then(function(g){if(g)G=g})};
