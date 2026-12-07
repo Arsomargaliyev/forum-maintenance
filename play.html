@@ -98,14 +98,10 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #led{padding:6px 0 10px}
 #led .scr{position:relative;width:min(70vw,260px);aspect-ratio:16/9;margin:10px auto 22px;border-radius:10px;border:3px solid var(--gold);overflow:hidden;
   background:radial-gradient(circle,rgba(210,170,118,.55) 1.2px,transparent 1.6px) 0 0/9px 9px,#071528;box-shadow:0 0 40px rgba(210,170,118,.35);animation:ledg 1.6s ease-in-out infinite}
-#led .scr img{position:absolute;left:50%;top:50%;width:62%;transform:translate(-50%,-50%);animation:ledp 2.4s ease-in-out infinite}
+#led .scr{display:flex;align-items:center;justify-content:center;font-family:J,F,Arial,sans-serif;font-size:3.4rem;letter-spacing:.18em;color:var(--gold);text-shadow:0 0 18px rgba(210,170,118,.7)}
 #led .scr:after{content:"";position:absolute;left:50%;bottom:-14px;width:40%;height:10px;transform:translateX(-50%);border-radius:0 0 6px 6px;background:var(--gold);opacity:.6}
 #led b{display:block;font-size:1.7rem;line-height:1.25;color:#fff}
-#led span{display:block;margin-top:10px;color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
-#led .up{font-size:2.6rem;line-height:1;margin-bottom:4px;animation:ledu 1.2s ease-in-out infinite;color:var(--gold)}
 @keyframes ledg{50%{box-shadow:0 0 70px rgba(210,170,118,.65)}}
-@keyframes ledp{0%{transform:translate(-80%,-30%) rotate(-8deg)}50%{transform:translate(-45%,-60%) rotate(-12deg)}100%{transform:translate(-80%,-30%) rotate(-8deg)}}
-@keyframes ledu{50%{transform:translateY(-8px)}}
 #fin .big{font-size:4.2rem;color:var(--gold);line-height:1;margin:10px 0 12px}#fin #rr{font-size:1.4rem}#fin #rt{font-size:1.25rem;color:var(--gold)}
 </style>
 </head>
@@ -275,7 +271,7 @@ var FIN=null;
 function lastFlow(k){
   if(phase==="led")return;phase="led";var s=S();
   $("hd").style.display="none";
-  $("rw").innerHTML="<div id='led'><div class='up'>↑</div><div class='scr'><img src='q/plane.webp' alt=''></div><b>"+esc(s.led).replace(/(LED\S*)/,"<span style='white-space:nowrap'>$1</span>")+"</b></div>";
+  $("rw").innerHTML="<div id='led'><div class='scr'>LED</div><b>"+esc(s.led).replace(/(LED\S*)/,"<span style='white-space:nowrap'>$1</span>")+"</b></div>";
   restart("rs");show("rs");vib([60,80,60]);
   (function again(){api("qres","&q="+k+"&p="+me.p).then(function(r){if(r.wait){setTimeout(again,600+Math.random()*400);return}FIN=r}).catch(function(){setTimeout(again,1500)})})();
   var tw=G.startAt+QS.length*(G.T+G.R)+13600;
@@ -284,7 +280,7 @@ function lastFlow(k){
 function finalRes(r){
   phase="fin";var s=S(),m=r.my;
   $("rw").innerHTML="<div id='fin'><div class='big'>"+(m.rk===1?"🏆":m.rk<=3?"🥇🥈🥉".substr((m.rk-1)*2,2):"✈")+"</div><div id='rr'>"+esc(s.fin(m.rk,m.of))+"</div><div id='rt' style='margin-top:6px'>"+esc(s.tot(m.s))+"</div>"+
-    "<div class='hint' style='margin:10px 0 14px'>"+esc(s.thanks)+"</div>"+t5(r.top,s)+"</div>";
+    "<div class='hint' style='margin:10px 0 14px'>"+esc(s.thanks)+"</div></div>";
   restart("rs");show("rs");vib([30,60,30]);
   if(m.rk<=3)confetti(120);
 }
