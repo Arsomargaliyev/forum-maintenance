@@ -19,6 +19,7 @@ body.quiet #tail{opacity:.14}
 #brand{text-align:center;padding-top:6px}#brand .lo{height:28px}#brand .ti{display:block;width:90%;margin:14px auto 0}
 #brand .li{height:1px;width:40%;background:var(--gold);opacity:.55;margin:16px auto 10px}
 #brand .sv{font-family:F;letter-spacing:.32em;color:var(--gold);font-size:1rem;margin-right:-.32em}
+#brand .sv.tri{letter-spacing:.14em;margin-right:-.14em;font-size:.85rem;white-space:nowrap}
 body.quiet #brand .ti,body.quiet #brand .li{display:none}body.quiet #brand .lo{height:22px}body.quiet #brand .sv{font-size:.8rem;margin-top:6px}
 .card{display:none;text-align:center;padding-top:18px}.card.on{display:block;animation:in .5s cubic-bezier(.2,.9,.25,1.15) both}
 @keyframes in{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
@@ -39,11 +40,19 @@ h1{font-size:1.32rem;line-height:1.35;margin:6px 0 4px;font-weight:700}
 #pg .bar{display:flex;gap:5px}#pg .bar i{flex:1;height:4px;border-radius:4px;background:rgba(210,170,118,.2)}#pg .bar i.on{background:var(--gold)}
 /* самолёт-ползунок */
 .rate{position:relative;margin:30px 0 6px;user-select:none}
-.pl .c{transition:clip-path .45s cubic-bezier(.3,.9,.3,1)}
-.sc{display:flex;justify-content:space-between;gap:8px;margin-top:22px}
-.sc button{flex:1;aspect-ratio:1;max-width:62px;border-radius:50%;border:1.5px solid rgba(210,170,118,.55);background:rgba(210,170,118,.06);color:var(--gold);font:inherit;font-size:1.45rem;cursor:pointer;touch-action:manipulation;transition:background .2s,color .2s,transform .15s}
-.sc button.on{background:var(--gold);color:#1a1208;border-color:var(--gold);animation:pk .35s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pk{from{transform:scale(.8)}to{transform:none}}
+.card.col.on{display:flex;flex-direction:column;min-height:calc(100svh - 120px)}
+.card.col .sp{flex:1;min-height:12px}
+.eng{position:relative;width:min(62vw,240px);aspect-ratio:362/480;margin:6px auto 0}
+.eng img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));transition:filter .3s}
+.eng.wait img{filter:grayscale(.85) brightness(.55)}
+.eng .glow{position:absolute;left:50%;top:46%;width:125%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;transition:background .3s}
+.eng img.pop{animation:fpop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes fpop{from{transform:scale(.9)}to{transform:none}}
+.sc{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.sc button{flex:1;aspect-ratio:1;max-width:58px;border-radius:50%;border:2px solid var(--c);background:transparent;color:var(--c);font:inherit;font-size:1.45rem;cursor:pointer;touch-action:manipulation;transition:background .2s,color .2s,transform .15s}
+.sc button.on{background:var(--c);color:#10192a;transform:scale(1.12);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent);animation:pk .35s cubic-bezier(.2,1.6,.4,1)}
+.sc button[data-v="1"]{--c:#e5534b}.sc button[data-v="2"]{--c:#f08a3c}.sc button[data-v="3"]{--c:#f2c443}.sc button[data-v="4"]{--c:#8bc34a}.sc button[data-v="5"]{--c:#2fbf71}
+@keyframes pk{from{transform:scale(.8)}to{transform:scale(1.12)}}
 .pct{position:absolute;top:0;transform:translateX(-50%);font-family:F;font-size:3rem;line-height:1;color:#fff;white-space:nowrap;transition:color .2s}
 .pct small{font-size:1.4rem;color:var(--gold);margin-left:2px}
 .pl{position:relative;width:100%;aspect-ratio:1000/221}
@@ -64,7 +73,7 @@ textarea::placeholder{color:#6f84a8}
 <body>
 <img id="tail" src="q/tail-poster.jpg" alt="">
 <div class="w">
- <div id="brand"><img class="lo" src="q/logo.png" alt="Air Astana"><img class="ti" src="q/title.png" alt="NQZ Maintenance Forum 2026"><div class="li"></div><div class="sv">SURVEY</div></div>
+ <div id="brand"><img class="lo" src="q/logo.png" alt="Air Astana"><img class="ti" src="q/title.png" alt="NQZ Maintenance Forum 2026"><div class="li"></div><div class="sv tri" id="sv">САУАЛНАМА · ОПРОС · SURVEY</div></div>
  <div id="pg"><div class="t" id="pgt"></div><div class="bar" id="pgb"></div></div>
 
  <div class="card" id="lg">
@@ -84,13 +93,14 @@ textarea::placeholder{color:#6f84a8}
   <button class="go f" id="startb"></button>
  </div>
 
- <div class="card" id="qr1">
+ <div class="card col" id="qr1">
   <h1 id="rq"></h1>
   <div class="rate">
-   <div class="pl"><img class="g" src="q/plane.webp" alt=""><img class="c" id="pc" src="q/plane.webp" alt=""></div>
+   <div class="eng wait" id="eng"><div class="glow" id="glow"></div><img id="ei" src="q/eng3.webp" alt=""></div>
    <div class="sc" id="sc"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
    <div class="ends"><span id="lo"></span><span id="hi"></span></div>
   </div>
+  <div class="sp"></div>
   <div class="drag" id="dh"></div>
   <button class="go f" id="nx1" disabled></button>
  </div>
@@ -108,16 +118,16 @@ textarea::placeholder{color:#6f84a8}
 </div>
 <script>
 var L={
- kk:{net:"Байланыс жоқ, қайта жіберіп көріңіз",al:"Сіз бұл сауалнамаға жауап бердіңіз. Рахмет!",an:"Сауалнама анонимді",at:"Біз аты-жөніңізді және табель нөміріңізді сұрамаймыз. Шынайы пікіріңізді бөлісіңіз.",st:"Бастау",
-  q:"Сұрақ",of:"/",nx:"Келесі",send:"Жіберу",dh:"Бағаңызды таңдаңыз: 1-ден 5-ке дейін",lo:"1 — нашар",hi:"5 — өте жақсы",ph:"Пікіріңізді жазыңыз…",
+ kk:{sv:"САУАЛНАМА",net:"Байланыс жоқ, қайта жіберіп көріңіз",al:"Сіз бұл сауалнамаға жауап бердіңіз. Рахмет!",an:"Сауалнама анонимді",at:"Біз аты-жөніңізді және табель нөміріңізді сұрамаймыз. Шынайы пікіріңізді бөлісіңіз.",st:"Бастау",
+  q:"Сұрақ",of:"/",nx:"Келесі",send:"Жіберу",dh:"Бағаңызды таңдаңыз",lo:"1 — нашар",hi:"5 — өте жақсы",ph:"Пікіріңізді жазыңыз…",
   th:"Жауабыңызға рахмет!",tt:"Сіздің пікіріңіз келесі форумды жақсартуға көмектеседі.",
   Q:["Форумға жалпы баға","Форумды ұйымдастыру","Өткізу орны","Кофе-брейктер мен түскі ас","Презентациялардың пайдалылығы","Викторина және командалық воркшоп","Сізге не ұнады?","Келесі жолы нені жақсартуға болады?"]},
- ru:{net:"Нет связи, попробуйте отправить ещё раз",al:"Вы уже прошли этот опрос. Спасибо!",an:"Опрос анонимный",at:"Мы не спрашиваем имя и табельный номер. Поделитесь честным мнением.",st:"Начать",
-  q:"Вопрос",of:"из",nx:"Далее",send:"Отправить",dh:"Выберите оценку от 1 до 5",lo:"1 — плохо",hi:"5 — отлично",ph:"Напишите ваше мнение…",
+ ru:{sv:"ОПРОС",net:"Нет связи, попробуйте отправить ещё раз",al:"Вы уже прошли этот опрос. Спасибо!",an:"Опрос анонимный",at:"Мы не спрашиваем имя и табельный номер. Поделитесь честным мнением.",st:"Начать",
+  q:"Вопрос",of:"из",nx:"Далее",send:"Отправить",dh:"Выберите оценку",lo:"1 — плохо",hi:"5 — отлично",ph:"Напишите ваше мнение…",
   th:"Спасибо за ответ!",tt:"Ваше мнение поможет сделать следующий форум лучше.",
   Q:["Общая оценка форума","Организация форума","Место проведения","Кофе-брейки и обед","Полезность презентаций","Викторина и воркшоп команд","Что вам понравилось?","Что улучшить в следующий раз?"]},
- en:{net:"No connection, please try sending again",al:"You have already completed this survey. Thank you!",an:"This survey is anonymous",at:"We don’t ask for your name or employee number. Please share your honest opinion.",st:"Start",
-  q:"Question",of:"of",nx:"Next",send:"Send",dh:"Choose a rating from 1 to 5",lo:"1 — poor",hi:"5 — excellent",ph:"Write your feedback…",
+ en:{sv:"SURVEY",net:"No connection, please try sending again",al:"You have already completed this survey. Thank you!",an:"This survey is anonymous",at:"We don’t ask for your name or employee number. Please share your honest opinion.",st:"Start",
+  q:"Question",of:"of",nx:"Next",send:"Send",dh:"Choose your rating",lo:"1 — poor",hi:"5 — excellent",ph:"Write your feedback…",
   th:"Thank you for your feedback!",tt:"Your opinion helps us make the next forum even better.",
   Q:["Overall rating of the forum","Forum organisation","Venue","Coffee breaks & lunch","Usefulness of presentations","Quiz & team workshop","What did you like most?","What could we improve next time?"]}};
 var $=function(i){return document.getElementById(i)},P=new URLSearchParams(location.search),TEST=P.get("test")==="1",LG=null,S=null,v=0,k=0,ANS=[],LIKE="";
@@ -125,10 +135,15 @@ var URL_="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJ
 function ls(a,b){try{if(b===undefined)return localStorage.getItem(a);localStorage.setItem(a,b)}catch(e){return null}}
 function show(id){["lg","an","qr1","qt1","ty"].forEach(function(i){$(i).classList.toggle("on",i===id)});document.body.classList.toggle("quiet",id==="qr1"||id==="qt1")}
 function prog(k){var n=S.Q.length;$("pgt").textContent=S.q+" "+(k+1)+" "+S.of+" "+n;$("pgb").innerHTML=Array.from({length:n},function(_,i){return "<i"+(i<=k?" class='on'":"")+"></i>"}).join("")}
-function setv(x){v=x;$("pc").style.clipPath="inset(0 "+(100-x*20)+"% 0 0)";[].forEach.call($("sc").children,function(b){b.classList.toggle("on",+b.getAttribute("data-v")===x)})}
+var COL={1:"#e5534b",2:"#f08a3c",3:"#f2c443",4:"#8bc34a",5:"#2fbf71"};
+[1,2,3,4,5].forEach(function(n){new Image().src="q/eng"+n+".webp"});   // заранее, чтобы лицо менялось без задержки
+function setv(x){v=x;var e=$("eng"),i=$("ei");e.classList.toggle("wait",!x);i.src="q/eng"+(x||3)+".webp";
+  $("glow").style.background=x?"radial-gradient(circle,"+COL[x]+"38,transparent 65%)":"none";
+  if(x){i.classList.remove("pop");void i.offsetWidth;i.classList.add("pop")}$("dh").style.visibility=x?"hidden":"visible";
+  [].forEach.call($("sc").children,function(b){b.classList.toggle("on",+b.getAttribute("data-v")===x)})}
 [].forEach.call($("sc").children,function(b){b.onclick=function(){setv(+b.getAttribute("data-v"));$("nx1").disabled=false;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}});
 $("ta").addEventListener("input",function(){$("nx2").disabled=!this.value.trim()});
-function texts(){if(!S)return;$("lo").textContent=S.lo;$("hi").textContent=S.hi;$("ah").textContent=S.an;$("at").textContent=S.at;$("startb").textContent=S.st;$("dh").textContent=S.dh;$("nx1").textContent=S.nx;$("nx2").textContent=S.send;$("ta").placeholder=S.ph;$("th").textContent=S.th;$("tt").textContent=S.tt}
+function texts(){if(!S)return;$("sv").textContent=S.sv;$("sv").classList.remove("tri");$("lo").textContent=S.lo;$("hi").textContent=S.hi;$("ah").textContent=S.an;$("at").textContent=S.at;$("startb").textContent=S.st;$("dh").textContent=S.dh;$("nx1").textContent=S.nx;$("nx2").textContent=S.send;$("ta").placeholder=S.ph;$("th").textContent=S.th;$("tt").textContent=S.tt}
 
 var NR=6;   // первые 6 вопросов — самолёт, потом 2 текстовых
 function ask(){prog(k);if(k<NR){$("rq").textContent=S.Q[k];setv(0);$("nx1").disabled=true;show("qr1")}
