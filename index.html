@@ -24,6 +24,8 @@ body.quiet #tail{opacity:.75}
 .bird img{height:54px;margin-left:-6px}.bird:active{transform:scale(.94)}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(210,170,118,.45),0 0 24px rgba(210,170,118,.25)}50%{box-shadow:0 0 0 14px rgba(210,170,118,0),0 0 34px rgba(210,170,118,.45)}}
 .bl{margin-top:12px;color:var(--gold);font-size:.95rem;letter-spacing:.08em}
+/* латинский шрифт визуально мельче кириллицы — English на кнопке языка делаем того же размера */
+.lgs .send[data-l="en"]{font-size:calc(1.05rem * 1.15)}   /* строчные латинские у шрифта на 15% ниже кириллицы */
 .lgs{width:100%;max-width:340px;margin-top:3.5svh}.lgs .send{margin-top:12px;font-size:1.05rem}.lgs .send:nth-child(2){animation-delay:.4s}.lgs .send:nth-child(3){animation-delay:.8s}
 /* фон: хвост самолёта, прижат к низу экрана */
 .scr{display:none;min-height:100svh;padding:calc(env(safe-area-inset-top,0px) + 28px) 18px calc(env(safe-area-inset-bottom,0px) + 28px);
@@ -134,7 +136,7 @@ var L={
 var T=L.ru,ERR=T;
 function texts(){$("t_h").textContent=T.h;$("t_hint").textContent=T.hint;$("t_lab").textContent=T.lab;$("send").textContent=T.send;
   $("t_ok").textContent=T.ok;$("t_okb").textContent=T.okb;$("t_dup").textContent=T.dup;$("again").textContent=T.rp}
-function show(id){var tv=$("tail");if(id==="s1"){var pr=tv.play();pr&&pr.catch&&pr.catch(function(){})}else tv.pause();document.body.classList.toggle("quiet",id!=="s1");["s1","s2","s3","s4"].forEach(function(s){$(s).classList.toggle("on",s===id)});window.scrollTo(0,0)}
+function show(id){var tv=$("tail");var pr=tv.play();pr&&pr.catch&&pr.catch(function(){});document.body.classList.toggle("quiet",id!=="s1");["s1","s2","s3","s4"].forEach(function(s){$(s).classList.toggle("on",s===id)});window.scrollTo(0,0)}
 [].forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){var l=b.getAttribute("data-l");T=L[l];ERR=T;document.documentElement.lang=l;texts();show("s2");try{history.pushState({s:2},"")}catch(e){}}});
 texts();
 window.onpopstate=function(){show("s1")};

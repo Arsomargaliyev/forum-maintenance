@@ -26,6 +26,9 @@ body.quiet #brand .ti,body.quiet #brand .li{display:none}body.quiet #brand .lo{h
 .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:16px;font:inherit;font-size:1.08rem;border:1.5px solid var(--gold);border-radius:999px;
   background:radial-gradient(ellipse,rgba(210,170,118,.14),rgba(210,170,118,.02));color:var(--gold);cursor:pointer}
 .go[disabled]{opacity:.35}
+.go[data-l]:before{content:"";flex:none;width:20px;height:26px;background:url(q/bird.png) center/contain no-repeat}
+/* латинский шрифт визуально мельче кириллицы — English на кнопке языка делаем того же размера */
+.go[data-l="en"]{font-size:calc(1.08rem * 1.15)}   /* строчные латинские у шрифта на 15% ниже кириллицы */
 .er{color:#ff8c8c;min-height:1.3em;margin-top:10px;font-size:.95rem}
 .tb{position:fixed;top:0;left:0;right:0;z-index:5;background:#b3261e;color:#fff;text-align:center;font-size:.8rem;padding:3px}
 .go.f{background:var(--gold);color:#1a1208}
@@ -81,7 +84,7 @@ textarea::placeholder{color:#6f84a8}
 </style>
 </head>
 <body>
-<img id="tail" src="q/tail-poster.jpg" alt="">
+<video id="tail" src="q/tail-phone.mp4" poster="q/tail-poster.jpg" autoplay muted loop playsinline></video>
 <div class="w">
  <div id="brand"><img class="lo" src="q/logo.png" alt="Air Astana"><img class="ti" src="q/title.png" alt="NQZ Maintenance Forum 2026"><div class="li"></div><div class="sv tri" id="sv">САУАЛНАМА · ОПРОС · SURVEY</div></div>
  <div id="pg"><div class="t" id="pgt"></div><div class="bar" id="pgb"></div></div>

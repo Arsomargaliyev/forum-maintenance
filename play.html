@@ -26,7 +26,7 @@ input{width:100%;font-size:1.1rem;padding:14px;border-radius:12px;border:1px sol
 input:focus{outline:none;border-color:var(--gold)}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 .go{width:100%;margin-top:14px;padding:16px;font-size:1.08rem;font-weight:500;border:1.5px solid var(--gold);border-radius:999px;background:radial-gradient(ellipse,rgba(210,170,118,.14),rgba(210,170,118,.02));color:var(--gold);transition:transform .12s;animation:pulse 2.4s ease-in-out infinite;display:flex;align-items:center;justify-content:center;gap:10px}
-#jn:before{content:"";flex:none;width:20px;height:26px;background:url(q/bird.png) center/contain no-repeat}
+[data-l]:before,#jn:before{content:"";flex:none;width:20px;height:26px;background:url(q/bird.png) center/contain no-repeat}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(210,170,118,.4),0 0 20px rgba(210,170,118,.2)}50%{box-shadow:0 0 0 10px rgba(210,170,118,0),0 0 30px rgba(210,170,118,.4)}}
 .go:active{transform:scale(.97)}
 .go.o{animation-delay:1.2s}
@@ -103,6 +103,9 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #led b{display:block;font-size:1.7rem;line-height:1.25;color:#fff}
 @keyframes ledg{50%{box-shadow:0 0 70px rgba(210,170,118,.65)}}
 #fin .big{font-size:4.2rem;color:var(--gold);line-height:1;margin:10px 0 12px}#fin #rr{font-size:1.4rem}#fin #rt{font-size:1.25rem;color:var(--gold)}
+
+/* латинский шрифт визуально мельче кириллицы — English на кнопке языка делаем того же размера */
+.go[data-l="en"]{font-size:calc(1.08rem * 1.15)}   /* строчные латинские у шрифта на 15% ниже кириллицы */
 </style>
 </head>
 <body>
@@ -164,7 +167,7 @@ try{me=JSON.parse(localStorage.getItem("pq")||"null");LG=localStorage.getItem("p
 if(!DEV){DEV=Math.random().toString(36).slice(2,10);try{localStorage.setItem("pdev",DEV)}catch(e){}}
 $("fpl").src=$("pp").src;
 function api(a,x){return fetch(U+"?action="+a+(x||""),{cache:"no-store"}).then(function(r){return r.json()})}
-function show(id){var tv=$("tail");if(tv){if(id==="lg"||id==="fm"){var pr=tv.play();pr&&pr.catch&&pr.catch(function(){})}else tv.pause()}document.body.classList.toggle("quiet",id==="qq"||id==="rs");document.body.classList.toggle("dim",id==="wt"||id==="cd");["lg","fm","wt","cd","qq","rs"].forEach(function(i){var el=$(i);if(i===id)el.classList.add("on");else el.classList.remove("on")})}
+function show(id){var tv=$("tail");if(tv){if(id==="lg"||id==="fm"||id==="wt"||id==="cd"){var pr=tv.play();pr&&pr.catch&&pr.catch(function(){})}else tv.pause()}document.body.classList.toggle("quiet",id==="qq"||id==="rs");document.body.classList.toggle("dim",id==="wt"||id==="cd");["lg","fm","wt","cd","qq","rs"].forEach(function(i){var el=$(i);if(i===id)el.classList.add("on");else el.classList.remove("on")})}
 function restart(id){var el=$(id);el.classList.remove("on");void el.offsetWidth;el.classList.add("on")}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
