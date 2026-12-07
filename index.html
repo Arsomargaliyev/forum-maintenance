@@ -24,6 +24,7 @@ body.quiet #tail{opacity:.75}
 .bird img{height:54px;margin-left:-6px}.bird:active{transform:scale(.94)}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(210,170,118,.45),0 0 24px rgba(210,170,118,.25)}50%{box-shadow:0 0 0 14px rgba(210,170,118,0),0 0 34px rgba(210,170,118,.45)}}
 .bl{margin-top:12px;color:var(--gold);font-size:.95rem;letter-spacing:.08em}
+.lgs{width:100%;max-width:340px;margin-top:3.5svh}.lgs .send{margin-top:12px;font-size:1.05rem}.lgs .send:nth-child(2){animation-delay:.4s}.lgs .send:nth-child(3){animation-delay:.8s}
 /* фон: хвост самолёта, прижат к низу экрана */
 .scr{display:none;min-height:100svh;padding:calc(env(safe-area-inset-top,0px) + 28px) 18px calc(env(safe-area-inset-bottom,0px) + 28px);
   flex-direction:column;align-items:center;animation:in .35s ease}
@@ -71,7 +72,7 @@ input[type=text]:focus{outline:2px solid var(--gold);border-color:transparent}
   <div class="top">
     <div class="logo" role="img" aria-label="Air Astana"></div>
     <img class="ti" src="q/title.png" alt="NQZ Maintenance Forum 2026"><div class="li"></div>
-    <img class="rg" src="q/registration-title.png" alt="REGISTRATION"><button class="bird" id="start" aria-label="Регистрация"><img src="q/bird.png" alt=""></button><div class="bl">Тіркелу · Регистрация</div>
+    <img class="rg" src="q/registration-title.png" alt="REGISTRATION"><div class="lgs"><button class="send" data-l="kk">Қазақша</button><button class="send" data-l="ru">Русский</button><button class="send" data-l="en">English</button></div>
   </div>
 </section>
 
@@ -79,11 +80,11 @@ input[type=text]:focus{outline:2px solid var(--gold);border-color:transparent}
 <section class="scr" id="s2">
   <div class="logo" role="img" aria-label="Air Astana"></div>
   <div class="card">
-    <h2>Регистрация</h2>
-    <p class="hint">Введите только табельный номер. / Enter your Employee ID only.</p>
-    <label for="tb">Табельный номер / Employee ID</label><input type="text" id="tb" inputmode="numeric" autocapitalize="characters" autocomplete="off" placeholder="12345">
+    <h2 id="t_h"></h2>
+    <p class="hint" id="t_hint"></p>
+    <label for="tb" id="t_lab"></label><input type="text" id="tb" inputmode="numeric" autocapitalize="characters" autocomplete="off" placeholder="12345">
     <div class="err" id="err" role="alert"></div>
-    <button class="send" id="send">Зарегистрироваться / Register</button>
+    <button class="send" id="send"></button>
   </div>
 </section>
 
@@ -92,10 +93,9 @@ input[type=text]:focus{outline:2px solid var(--gold);border-color:transparent}
   <div class="logo" role="img" aria-label="Air Astana"></div>
   <div class="card c">
     <div class="tick ok">✔</div>
-    <h2>Вы зарегистрированы!</h2>
-    <p class="hint">You are registered</p>
+    <h2 id="t_ok"></h2>
     <div class="who" id="okWho"></div>
-    <p class="big">Пройдите к стойке и заберите бейдж.<br><span class="hint">Please collect your badge at the desk.</span></p>
+    <p class="big" id="t_okb"></p>
   </div>
 </section>
 
@@ -104,10 +104,9 @@ input[type=text]:focus{outline:2px solid var(--gold);border-color:transparent}
   <div class="logo" role="img" aria-label="Air Astana"></div>
   <div class="card c">
     <div class="tick was">!</div>
-    <h2>Вы уже были зарегистрированы</h2>
-    <p class="hint">You are already registered</p>
+    <h2 id="t_dup"></h2>
     <div class="who" id="dupWho"></div>
-    <button class="send" id="again">Распечатать повторно / Reprint</button>
+    <button class="send" id="again"></button>
     <div class="msg" id="rmsg" role="status"></div>
   </div>
 </section>
@@ -115,21 +114,38 @@ input[type=text]:focus{outline:2px solid var(--gold);border-color:transparent}
 <script>
 var ENDPOINT="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJJYJOQzsit5gA16d4OPZCBN_1TKNJ7IWGGkhOWWg/exec";
 var $=function(i){return document.getElementById(i)},LT="";
-var ERR={
-  bad:"Проверьте данные / Please check your details",
-  notfound:"Табельный номер не найден в списке сотрудников. Проверьте номер или подойдите к стойке регистрации. / Employee ID not found, please check it or go to the registration desk"
-};
+// Три языка: человек выбирает на первом экране, дальше всё на нём. Название форума — всегда на английском (картинка).
+var L={
+ kk:{h:"Тіркеу",hint:"Тек табель нөміріңізді енгізіңіз.",lab:"Табель нөмірі",send:"Тіркелу",chk:"Тексерілуде…",wait:"Тіркеп жатырмыз…",need:"Табель нөмірін енгізіңіз",
+  fail:"Сақтау мүмкін болмады, қайталап көріңіз немесе тіркеу орнына барыңыз",ok:"Сіз тіркелдіңіз!",okb:"Тіркеу орнына барып, бейджіңізді алыңыз.",
+  dup:"Сіз бұрын тіркелгенсіз",rp:"Қайта басып шығару",sent:"Басып шығаруға жіберілді, тіркеу орнына барыңыз",w30:"Жіберілді. 30 секундтан кейін қайталауға болады",
+  errd:"Қате, тіркеу орнына барыңыз",net:"Байланыс жоқ, қайталап көріңіз",
+  bad:"Деректерді тексеріңіз",notfound:"Табель нөмірі қызметкерлер тізімінен табылмады. Нөмірді тексеріңіз немесе тіркеу орнына барыңыз."},
+ ru:{h:"Регистрация",hint:"Введите только табельный номер.",lab:"Табельный номер",send:"Зарегистрироваться",chk:"Проверяем…",wait:"Регистрируем…",need:"Введите табельный номер",
+  fail:"Не удалось сохранить, попробуйте ещё раз или подойдите к стойке",ok:"Вы зарегистрированы!",okb:"Пройдите к стойке и заберите бейдж.",
+  dup:"Вы уже были зарегистрированы",rp:"Распечатать повторно",sent:"Отправлено на печать, пройдите к стойке",w30:"Уже отправлено. Повторить можно через 30 секунд",
+  errd:"Ошибка, подойдите к стойке",net:"Нет связи, попробуйте ещё раз",
+  bad:"Проверьте данные",notfound:"Табельный номер не найден в списке сотрудников. Проверьте номер или подойдите к стойке регистрации."},
+ en:{h:"Registration",hint:"Enter your employee ID only.",lab:"Employee ID",send:"Register",chk:"Checking…",wait:"Please wait…",need:"Enter your employee ID",
+  fail:"Could not save, please try again or go to the registration desk",ok:"You are registered!",okb:"Please collect your badge at the desk.",
+  dup:"You are already registered",rp:"Reprint badge",sent:"Sent to printer, please go to the desk",w30:"Already sent. You can repeat in 30 seconds",
+  errd:"Error, please go to the desk",net:"No connection, please try again",
+  bad:"Please check your details",notfound:"Employee ID not found. Please check the number or go to the registration desk."}};
+var T=L.ru,ERR=T;
+function texts(){$("t_h").textContent=T.h;$("t_hint").textContent=T.hint;$("t_lab").textContent=T.lab;$("send").textContent=T.send;
+  $("t_ok").textContent=T.ok;$("t_okb").textContent=T.okb;$("t_dup").textContent=T.dup;$("again").textContent=T.rp}
 function show(id){var tv=$("tail");if(id==="s1"){var pr=tv.play();pr&&pr.catch&&pr.catch(function(){})}else tv.pause();document.body.classList.toggle("quiet",id!=="s1");["s1","s2","s3","s4"].forEach(function(s){$(s).classList.toggle("on",s===id)});window.scrollTo(0,0)}
-$("start").onclick=function(){show("s2");try{history.pushState({s:2},"")}catch(e){}};
+[].forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){var l=b.getAttribute("data-l");T=L[l];ERR=T;document.documentElement.lang=l;texts();show("s2");try{history.pushState({s:2},"")}catch(e){}}});
+texts();
 window.onpopstate=function(){show("s1")};
-function sendBtn(on){var b=$("send");b.disabled=!on;b.textContent=on?"Зарегистрироваться / Register":"Проверяем… / Checking…"}
+function sendBtn(on){var b=$("send");b.disabled=!on;b.textContent=on?T.send:T.chk}
 $("send").onclick=function(){
   var tb=$("tb").value.replace(/\s+/g,"").toUpperCase();
   var e=$("err");e.textContent="";
-  if(!/^[0-9A-Z.-]{1,20}$/.test(tb)){e.textContent="Введите табельный номер / Enter your Employee ID";return}
+  if(!/^[0-9A-Z.-]{1,20}$/.test(tb)){e.textContent=T.need;return}
   sendBtn(false);
   function who(r){return ((r.surname||"")+" "+(r.name||"")).trim()}
-  function fail(t){e.textContent=t||"Не удалось сохранить, попробуйте ещё раз или подойдите к стойке / Could not save, please try again";sendBtn(true)}
+  function fail(t){e.textContent=t||T.fail;sendBtn(true)}
   // Если скрипт Google занят (много людей сразу) или связь моргнула — тихо повторяем до 5 раз,
   // человек видит «Регистрируем…», а не ошибку. Дублей не будет: повтор того же номера в тот же день
   // возвращает «dup», и после повтора это считается успехом (первая попытка успела записаться).
@@ -148,7 +164,7 @@ $("send").onclick=function(){
   }
   function retry(){
     if(tries>=5){fail();return}
-    $("send").textContent="Регистрируем… / Please wait";
+    $("send").textContent=T.wait;
     setTimeout(attempt,1500+Math.random()*2500);
   }
   attempt();
@@ -156,9 +172,9 @@ $("send").onclick=function(){
 $("again").onclick=function(){
   var b=$("again"),m=$("rmsg");b.disabled=true;m.style.color="";m.textContent="…";
   fetch(ENDPOINT+"?action=reprint&tab="+encodeURIComponent(LT)).then(function(r){return r.text()}).then(function(x){x=x.trim();
-    if(x==="ok"){m.style.color="var(--ok)";m.textContent="Отправлено на печать, пройдите к стойке / Sent to printer"}
-    else m.textContent=x==="wait"?"Уже отправлено. Повторить можно через 30 секунд / Please wait 30 seconds":"Ошибка, подойдите к стойке / Error, please go to the desk"})
-  .catch(function(){m.textContent="Нет связи, попробуйте ещё раз / No connection"})
+    if(x==="ok"){m.style.color="var(--ok)";m.textContent=T.sent}
+    else m.textContent=x==="wait"?T.w30:T.errd})
+  .catch(function(){m.textContent=T.net})
   .then(function(){setTimeout(function(){b.disabled=false},3000)})};
 </script>
 </body>

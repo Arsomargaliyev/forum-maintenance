@@ -101,7 +101,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 <div class="w">
  <div id="brand"><img class="lo" src="q/logo.png" alt="Air Astana"><img class="ti" src="q/title.png" alt="NQZ Maintenance Forum 2026"><div class="li"></div><img src="q/quiz-title.png" alt="QUIZ" style="height:26px;margin:4px 0 6px"></div>
  <div id="hd"><img src="q/quiz-title.png" alt="QUIZ" style="display:block;height:16px;margin:0 auto 8px"><div id="hq"></div><div id="ln"><img id="pp" alt="" src="q/plane.webp"></div></div>
- <div class="card" id="lg"><button class="go" data-l="kk">Қазақша</button><button class="go o" data-l="ru">Русский</button></div>
+ <div class="card" id="lg"><button class="go" data-l="kk">Қазақша</button><button class="go o" data-l="ru">Русский</button><button class="go o" data-l="en" style="animation-delay:2.4s">English</button></div>
  <div class="card" id="fm"><h1 id="ft" style="display:none"></h1><p class="hint" id="fh"></p>
   <input id="fn" placeholder="NAME" autocapitalize="characters" autocomplete="given-name"><input id="fs" placeholder="SURNAME" autocapitalize="characters" autocomplete="family-name">
   <button class="go" id="jn"></button><div class="er" id="er"></div></div>
@@ -130,6 +130,26 @@ kk:{ft:"QUIZ",fh:"Аты-жөніңізді ағылшын әріптеріме�
  ok:"Дұрыс!",no:"Қате",to:"Уақыт бітті",right:"Дұрыс жауап",time:function(s){return"Жауап уақыты: "+s+" с"},
  place:function(n,m){return m+" қатысушының ішінде "+n+"-орын"},tot:function(s){return"Барлығы: "+s+" ұпай"},fin:function(n,m){return"Сіз "+m+" қатысушының ішінде "+n+"-орын алдыңыз"},thanks:"Ойынға қатысқаныңыз үшін рахмет!",rejoin:"Ойын жаңартылды, қайта кіріңіз",
  rules:"Ережелер: әр сұраққа 7 секунд беріледі. Жауапты телефоннан таңдаңыз. Дұрыс жауап неғұрлым жылдам болса, ұпай соғұрлым көп (1000-ға дейін). Қате жауап немесе жауап болмаса: 0 ұпай. Ең көп ұпай жинаған адам жеңеді."}};
+L.en={ft:"QUIZ",fh:"Your first and last name in Latin letters",jn:"Join the game",closed:"The game is not open yet. Please wait for the host",bad:"Latin letters only",net:"No connection",busy:"Please wait, joining…",
+ inn:"You are in the game",wait:"Waiting for the start",start:"Starts in",ready:"Get ready!",q:"Question",acc:"Answer accepted",calc:"Calculating results",ans:function(a,m){return a+" of "+m+" answered"},top:"Top 5",
+ ok:"Correct!",no:"Wrong",to:"Time is up",right:"Correct answer",time:function(s){return"Your time: "+s+" s"},
+ place:function(n,m){return ord(n)+" place of "+m},tot:function(s){return"Total points: "+s},fin:function(n,m){return"You finished "+ord(n)+" of "+m},thanks:"Thank you for playing!",rejoin:"The game was restarted, please join again",
+ rules:"Rules: 7 seconds per question. Choose your answer on your phone. The faster the correct answer, the more points (up to 1000). A wrong answer or no answer gives 0 points. The player with the most points wins."};
+function ord(n){var t=["th","st","nd","rd"],v=n%100;return n+(t[(v-20)%10]||t[v]||t[0])}
+// Английские вопросы — по русскому тексту вопроса с сервера. Нет перевода — покажем по-русски.
+var QEN={
+ "Какой прибор показывает высоту полёта?":["Which instrument shows the flight altitude?",["Variometer","Altimeter","Attitude indicator","Airspeed indicator"]],
+ "Какого цвета «чёрный ящик» на самом деле?":["What colour is the “black box” really?",["Black","White","Orange","Silver"]],
+ "Что означает буква «M» в аббревиатуре MRO?":["What does the letter “M” stand for in MRO?",["Management","Manufacturing","Monitoring","Maintenance"]],
+ "Какие рули отвечают за крен самолёта?":["Which control surfaces control the aircraft’s roll?",["Ailerons","Elevator","Rudder","Flaps"]],
+ "Что такое APU на самолёте?":["What is the APU on an aircraft?",["Landing system","Auxiliary power unit","Fuel pump","Weather radar"]],
+ "В чём измеряют скорость в авиации?":["What unit is used for speed in aviation?",["Feet","Miles per hour","Knots","Metres per second"]],
+ "Какой код транспондера означает захват воздушного судна?":["Which transponder code means the aircraft has been hijacked?",["7700","7600","1200","7500"]],
+ "Кто совершил первый управляемый полёт на самолёте с мотором в 1903 году?":["Who made the first controlled powered aeroplane flight in 1903?",["The Wright brothers","The Montgolfier brothers","Louis Blériot","Alexander Mozhaysky"]],
+ "Какой самый большой пассажирский самолёт в мире?":["What is the largest passenger aircraft in the world?",["Boeing 747","Airbus A380","Boeing 777X","Airbus A350"]],
+ "Какой документ подтверждает, что самолёт годен к полётам?":["Which document confirms that an aircraft is fit to fly?",["Pilot licence","Logbook","Certificate of airworthiness","General declaration"]]};
+function qT(q){return LG==="kk"?q.kq:LG==="en"&&QEN[q.q]?QEN[q.q][0]:q.q}
+function qO(q){return LG==="kk"?q.ko:LG==="en"&&QEN[q.q]?QEN[q.q][1]:q.o}
 function S(){return L[LG]}
 try{me=JSON.parse(localStorage.getItem("pq")||"null");LG=localStorage.getItem("plang");DEV=localStorage.getItem("pdev")||""}catch(e){}
 if(!DEV){DEV=Math.random().toString(36).slice(2,10);try{localStorage.setItem("pdev",DEV)}catch(e){}}
@@ -203,10 +223,10 @@ function tick(ts){
 }
 
 function showQ(k){
-  var q=QS[k],kk=LG==="kk";phase="q";chosen=-1;myT=0;PR=null;
-  head(k);$("qt").textContent=kk?q.kq:q.q;$("qa").textContent="";$("qa").className="";$("ac").textContent="";
+  var q=QS[k];phase="q";chosen=-1;myT=0;PR=null;
+  head(k);$("qt").textContent=qT(q);$("qa").textContent="";$("qa").className="";$("ac").textContent="";
   var ob=$("ob");ob.className="";ob.innerHTML="";
-  (kk?q.ko:q.o).forEach(function(t,i){var b=document.createElement("button");b.className="c"+i;b.innerHTML="<b>"+SH[i]+"</b>"+esc(t);
+  qO(q).forEach(function(t,i){var b=document.createElement("button");b.className="c"+i;b.innerHTML="<b>"+SH[i]+"</b>"+esc(t);
     // pointerdown срабатывает в момент касания, а не после того как палец отпустили
     b.addEventListener("pointerdown",function(e){pick(i,b,e)});
     b.addEventListener("click",function(e){pick(i,b,e)});
@@ -221,7 +241,7 @@ function pick(i,b,e){
   var now=performance.now(),at=e&&e.timeStamp>0&&Math.abs(e.timeStamp-now)<2000?e.timeStamp:now;
   myT=Math.max(0,Math.min(G.T,at-shownAt));chosen=i;
   b.classList.add("sel");$("ob").classList.add("done");vib(25);
-  $("qa").textContent="✓ "+S().acc+" · "+(myT/1000).toFixed(3)+" с";$("qa").className="in";
+  $("qa").textContent="✓ "+S().acc+" · "+(myT/1000).toFixed(3)+(LG==="en"?" s":" с");$("qa").className="in";
   send(cur,i,myT,0);
 }
 function send(k,c,t,n){
@@ -250,7 +270,7 @@ function result(k,r){
   var cls=ok?"ok":to?"to":"no",icon=ok?"✓":to?"⏱":"✕",title=ok?s.ok:to?s.to:s.no;
   var d=prevRk?prevRk-m.rk:0;prevRk=m.rk;
   var mv=d>0?" <span class='up'>▲"+d+"</span>":d<0?" <span class='dn'>▼"+(-d)+"</span>":"";
-  var right=r.c!=null?"<div id='rc'>"+esc(s.right)+": <b>"+SH[r.c]+" "+esc((kk?q.ko:q.o)[r.c])+"</b>"+(chosen>=0?"<br>"+esc(s.time((myT/1000).toFixed(3))):"")+"</div>":"";
+  var right=r.c!=null?"<div id='rc'>"+esc(s.right)+": <b>"+SH[r.c]+" "+esc(qO(q)[r.c])+"</b>"+(chosen>=0?"<br>"+esc(s.time((myT/1000).toFixed(3))):"")+"</div>":"";
   $("rw").innerHTML="<div id='ic' class='"+cls+"'>"+icon+"</div><div id='rt'>"+esc(title)+"</div>"+
     "<div id='rp'>"+(ok?"+0":"0")+"</div>"+
     "<div id='rr'>"+(last?esc(s.fin(m.rk,m.of)):esc(s.place(m.rk,m.of))+mv+"<br>"+esc(s.tot(m.s)))+"</div>"+right+"<div class='hint'>"+esc(s.ans(m.a,m.of))+"</div>"+
