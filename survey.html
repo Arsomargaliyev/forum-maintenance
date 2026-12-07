@@ -38,7 +38,12 @@ h1{font-size:1.32rem;line-height:1.35;margin:6px 0 4px;font-weight:700}
 #pg .t{color:var(--muted);font-size:.95rem;margin-bottom:8px}
 #pg .bar{display:flex;gap:5px}#pg .bar i{flex:1;height:4px;border-radius:4px;background:rgba(210,170,118,.2)}#pg .bar i.on{background:var(--gold)}
 /* самолёт-ползунок */
-.rate{position:relative;margin:34px -6px 6px;padding-top:70px;touch-action:none;user-select:none;cursor:grab}
+.rate{position:relative;margin:30px 0 6px;user-select:none}
+.pl .c{transition:clip-path .45s cubic-bezier(.3,.9,.3,1)}
+.sc{display:flex;justify-content:space-between;gap:8px;margin-top:22px}
+.sc button{flex:1;aspect-ratio:1;max-width:62px;border-radius:50%;border:1.5px solid rgba(210,170,118,.55);background:rgba(210,170,118,.06);color:var(--gold);font:inherit;font-size:1.45rem;cursor:pointer;touch-action:manipulation;transition:background .2s,color .2s,transform .15s}
+.sc button.on{background:var(--gold);color:#1a1208;border-color:var(--gold);animation:pk .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pk{from{transform:scale(.8)}to{transform:none}}
 .pct{position:absolute;top:0;transform:translateX(-50%);font-family:F;font-size:3rem;line-height:1;color:#fff;white-space:nowrap;transition:color .2s}
 .pct small{font-size:1.4rem;color:var(--gold);margin-left:2px}
 .pl{position:relative;width:100%;aspect-ratio:1000/221}
@@ -48,7 +53,7 @@ h1{font-size:1.32rem;line-height:1.35;margin:6px 0 4px;font-weight:700}
 .track{position:relative;height:6px;border-radius:6px;background:rgba(255,255,255,.12);margin:14px 6px 0}
 .track b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#1b3d78,#3f74c4)}
 .track s{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(63,116,196,.35),0 2px 8px rgba(0,0,0,.5)}
-.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem;margin:10px 6px 0}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin:10px 2px 0}
 .drag{color:var(--muted);font-size:.9rem;margin-top:18px}
 textarea{width:100%;min-height:150px;margin-top:16px;padding:14px;border-radius:14px;border:1px solid rgba(210,170,118,.35);background:rgba(1,12,24,.6);color:#fff;font:inherit;font-size:1.05rem;line-height:1.45;resize:none}
 textarea:focus{outline:none;border-color:var(--gold)}
@@ -81,10 +86,10 @@ textarea::placeholder{color:#6f84a8}
 
  <div class="card" id="qr1">
   <h1 id="rq"></h1>
-  <div class="rate" id="rate">
-   <div class="pct" id="pct">0<small>%</small></div>
+  <div class="rate">
    <div class="pl"><img class="g" src="q/plane.webp" alt=""><img class="c" id="pc" src="q/plane.webp" alt=""></div>
-   <div class="track"><b id="tb"></b><s id="ts"></s></div>
+   <div class="sc" id="sc"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+   <div class="ends"><span id="lo"></span><span id="hi"></span></div>
   </div>
   <div class="drag" id="dh"></div>
   <button class="go f" id="nx1" disabled></button>
@@ -104,15 +109,15 @@ textarea::placeholder{color:#6f84a8}
 <script>
 var L={
  kk:{net:"Байланыс жоқ, қайта жіберіп көріңіз",al:"Сіз бұл сауалнамаға жауап бердіңіз. Рахмет!",an:"Сауалнама анонимді",at:"Біз аты-жөніңізді және табель нөміріңізді сұрамаймыз. Шынайы пікіріңізді бөлісіңіз.",st:"Бастау",
-  q:"Сұрақ",of:"/",nx:"Келесі",send:"Жіберу",dh:"Ұшақты құйрығынан тұмсығына қарай сырғытыңыз",ph:"Пікіріңізді жазыңыз…",
+  q:"Сұрақ",of:"/",nx:"Келесі",send:"Жіберу",dh:"Бағаңызды таңдаңыз: 1-ден 5-ке дейін",lo:"1 — нашар",hi:"5 — өте жақсы",ph:"Пікіріңізді жазыңыз…",
   th:"Жауабыңызға рахмет!",tt:"Сіздің пікіріңіз келесі форумды жақсартуға көмектеседі.",
   Q:["Форумға жалпы баға","Форумды ұйымдастыру","Өткізу орны","Кофе-брейктер мен түскі ас","Презентациялардың пайдалылығы","Викторина және командалық воркшоп","Сізге не ұнады?","Келесі жолы нені жақсартуға болады?"]},
  ru:{net:"Нет связи, попробуйте отправить ещё раз",al:"Вы уже прошли этот опрос. Спасибо!",an:"Опрос анонимный",at:"Мы не спрашиваем имя и табельный номер. Поделитесь честным мнением.",st:"Начать",
-  q:"Вопрос",of:"из",nx:"Далее",send:"Отправить",dh:"Проведите по самолёту от хвоста к носу",ph:"Напишите ваше мнение…",
+  q:"Вопрос",of:"из",nx:"Далее",send:"Отправить",dh:"Выберите оценку от 1 до 5",lo:"1 — плохо",hi:"5 — отлично",ph:"Напишите ваше мнение…",
   th:"Спасибо за ответ!",tt:"Ваше мнение поможет сделать следующий форум лучше.",
   Q:["Общая оценка форума","Организация форума","Место проведения","Кофе-брейки и обед","Полезность презентаций","Викторина и воркшоп команд","Что вам понравилось?","Что улучшить в следующий раз?"]},
  en:{net:"No connection, please try sending again",al:"You have already completed this survey. Thank you!",an:"This survey is anonymous",at:"We don’t ask for your name or employee number. Please share your honest opinion.",st:"Start",
-  q:"Question",of:"of",nx:"Next",send:"Send",dh:"Slide along the plane from tail to nose",ph:"Write your feedback…",
+  q:"Question",of:"of",nx:"Next",send:"Send",dh:"Choose a rating from 1 to 5",lo:"1 — poor",hi:"5 — excellent",ph:"Write your feedback…",
   th:"Thank you for your feedback!",tt:"Your opinion helps us make the next forum even better.",
   Q:["Overall rating of the forum","Forum organisation","Venue","Coffee breaks & lunch","Usefulness of presentations","Quiz & team workshop","What did you like most?","What could we improve next time?"]}};
 var $=function(i){return document.getElementById(i)},P=new URLSearchParams(location.search),TEST=P.get("test")==="1",LG=null,S=null,v=0,k=0,ANS=[],LIKE="";
@@ -120,19 +125,13 @@ var URL_="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJ
 function ls(a,b){try{if(b===undefined)return localStorage.getItem(a);localStorage.setItem(a,b)}catch(e){return null}}
 function show(id){["lg","an","qr1","qt1","ty"].forEach(function(i){$(i).classList.toggle("on",i===id)});document.body.classList.toggle("quiet",id==="qr1"||id==="qt1")}
 function prog(k){var n=S.Q.length;$("pgt").textContent=S.q+" "+(k+1)+" "+S.of+" "+n;$("pgb").innerHTML=Array.from({length:n},function(_,i){return "<i"+(i<=k?" class='on'":"")+"></i>"}).join("")}
-function setv(x){v=Math.max(0,Math.min(100,Math.round(x)));$("pc").style.clipPath="inset(0 "+(100-v)+"% 0 0)";$("pct").innerHTML=v+"<small>%</small>";
-  $("pct").style.left=Math.max(12,Math.min(88,v))+"%";$("tb").style.width=v+"%";$("ts").style.left=v+"%"}
-var r=$("rate"),dn=false,last=-1;
-function at(e){var b=r.getBoundingClientRect();return (e.clientX-b.left-6)/(b.width-12)*100}
-r.addEventListener("pointerdown",function(e){dn=true;r.setPointerCapture(e.pointerId);mv(e)});
-r.addEventListener("pointermove",function(e){if(dn)mv(e)});
-r.addEventListener("pointerup",function(){dn=false});
-function mv(e){setv(at(e));$("nx1").disabled=false;if(v!==last){last=v;try{navigator.vibrate&&navigator.vibrate(4)}catch(_){}}}
+function setv(x){v=x;$("pc").style.clipPath="inset(0 "+(100-x*20)+"% 0 0)";[].forEach.call($("sc").children,function(b){b.classList.toggle("on",+b.getAttribute("data-v")===x)})}
+[].forEach.call($("sc").children,function(b){b.onclick=function(){setv(+b.getAttribute("data-v"));$("nx1").disabled=false;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}});
 $("ta").addEventListener("input",function(){$("nx2").disabled=!this.value.trim()});
-function texts(){if(!S)return;$("ah").textContent=S.an;$("at").textContent=S.at;$("startb").textContent=S.st;$("dh").textContent=S.dh;$("nx1").textContent=S.nx;$("nx2").textContent=S.send;$("ta").placeholder=S.ph;$("th").textContent=S.th;$("tt").textContent=S.tt}
+function texts(){if(!S)return;$("lo").textContent=S.lo;$("hi").textContent=S.hi;$("ah").textContent=S.an;$("at").textContent=S.at;$("startb").textContent=S.st;$("dh").textContent=S.dh;$("nx1").textContent=S.nx;$("nx2").textContent=S.send;$("ta").placeholder=S.ph;$("th").textContent=S.th;$("tt").textContent=S.tt}
 
 var NR=6;   // первые 6 вопросов — самолёт, потом 2 текстовых
-function ask(){prog(k);if(k<NR){$("rq").textContent=S.Q[k];setv(0);last=-1;$("pc").style.clipPath="inset(0 100% 0 0)";$("nx1").disabled=true;show("qr1")}
+function ask(){prog(k);if(k<NR){$("rq").textContent=S.Q[k];setv(0);$("nx1").disabled=true;show("qr1")}
   else{$("tq").textContent=S.Q[k];$("ta").value="";$("nx2").disabled=true;$("nx2").textContent=k===S.Q.length-1?S.send:S.nx;$("er").textContent="";show("qt1");}
   scrollTo(0,0)}
 [].forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){LG=b.getAttribute("data-l");S=L[LG];ls("svl",LG);document.documentElement.lang=LG;texts();show("an")}});
