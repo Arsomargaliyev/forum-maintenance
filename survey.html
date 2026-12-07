@@ -109,7 +109,7 @@ textarea::placeholder{color:#6f84a8}
  <div class="card col" id="qr1">
   <h1 id="rq"></h1>
   <div class="rate">
-   <div class="eng wait" id="eng"><div class="glow" id="glow"></div><img id="ei" src="q/eng3.webp" alt=""></div>
+   <div class="eng wait" id="eng"><div class="glow" id="glow"></div><img id="ei" src="q/eng3.webp?v=2" alt=""></div>
    <div class="sc" id="sc"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
    <div class="ends"><span id="lo"></span><span id="hi"></span></div>
   </div>
@@ -149,8 +149,8 @@ function ls(a,b){try{if(b===undefined)return localStorage.getItem(a);localStorag
 function show(id){["lg","an","qr1","qt1","ty"].forEach(function(i){$(i).classList.toggle("on",i===id)});document.body.classList.toggle("quiet",id==="qr1"||id==="qt1");document.body.classList.toggle("rt",id==="qr1")}
 function prog(k){var n=S.Q.length;$("pgt").textContent=S.q+" "+(k+1)+" "+S.of+" "+n;$("pgb").innerHTML=Array.from({length:n},function(_,i){return "<i"+(i<=k?" class='on'":"")+"></i>"}).join("")}
 var COL={1:"#e5534b",2:"#f08a3c",3:"#f2c443",4:"#8bc34a",5:"#2fbf71"};
-[1,2,3,4,5].forEach(function(n){new Image().src="q/eng"+n+".webp"});   // заранее, чтобы лицо менялось без задержки
-function setv(x){v=x;var e=$("eng"),i=$("ei");e.classList.toggle("wait",!x);i.src="q/eng"+(x||3)+".webp";
+[1,2,3,4,5].forEach(function(n){new Image().src="q/eng"+n+".webp?v=2"});   // заранее, чтобы лицо менялось без задержки
+function setv(x){v=x;var e=$("eng"),i=$("ei");e.classList.toggle("wait",!x);i.src="q/eng"+(x||3)+".webp?v=2";
   $("glow").style.background=x?"radial-gradient(circle,"+COL[x]+"38,transparent 65%)":"none";
   if(x){i.classList.remove("pop");void i.offsetWidth;i.classList.add("pop")}$("dh").style.visibility=x?"hidden":"visible";
   [].forEach.call($("sc").children,function(b){b.classList.toggle("on",+b.getAttribute("data-v")===x)})}
