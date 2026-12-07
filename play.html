@@ -164,12 +164,21 @@ function sync(n,best,cb){
 function poll(){
   api("qstate").then(function(s){
     G=s.g;off=s.now-Date.now();
-    if(!G||G.gid!==me.gid){me=null;try{localStorage.removeItem("pq")}catch(e){}show("fm");$("er").textContent=S().rejoin;return}
+    if(!G||G.gid!==me.gid){kicked();return}
     if(!QS)api("qcfg").then(function(q){if(q&&q.length)QS=q}).catch(function(){});
-    if(G.startAt&&QS){sync(5,null,function(b){off=b.off;if(b.s.g)G=b.s.g;if(!running){running=true;requestAnimationFrame(tick)}});return}
+    if(G.startAt&&QS){sync(5,null,function(b){off=b.off;if(b.s.g)G=b.s.g;if(!running){running=true;requestAnimationFrame(tick)}setTimeout(watch,4000+Math.random()*2000)});return}
     setTimeout(poll,G.startAt?1500:6000+Math.random()*3000);
   }).catch(function(){setTimeout(poll,4000)});
 }
+
+// Ведущий нажал «Новая игра» — старая игра на телефоне останавливается, просим войти заново.
+function kicked(){me=null;cur=-1;pgk=-1;phase="";lastSec=-1;prevRk=0;PR=null;try{localStorage.removeItem("pq")}catch(e){}
+  $("hd").style.display="none";show("fm");$("er").textContent=S().rejoin}
+// Во время игры раз в ~5 с проверяем, что игра та же (запрос лёгкий, как в лобби). После конца игры перестаём.
+function watch(){var g0=me&&me.gid;if(!g0||!G||!G.startAt)return;
+  if(Date.now()+off>G.startAt+G.n*(G.T+G.R)+60000)return;
+  api("qstate").then(function(s){if(!me||me.gid!==g0)return;if(!s.g||s.g.gid!==g0){kicked();return}setTimeout(watch,4000+Math.random()*2000)})
+  .catch(function(){setTimeout(watch,5000)})}
 
 // Главный цикл идёт каждый кадр экрана (60 раз в секунду), вопрос появляется без задержки.
 function tick(ts){
