@@ -64,10 +64,24 @@ input[type=text]:focus{outline:2px solid var(--gold);border-color:transparent}
 .who{margin:16px auto 6px;border:1.5px dashed rgba(210,170,118,.45);border-radius:14px;padding:14px;font-size:1.3rem;font-weight:500;letter-spacing:.02em}
 .big{font-size:1.1rem;margin:12px 0 0;line-height:1.4}
 .msg{margin-top:12px;min-height:1.3em;font-weight:600}
+
+/* никаких системных кнопок поверх видео хвоста */
+#tail::-webkit-media-controls,#tail::-webkit-media-controls-panel,#tail::-webkit-media-controls-start-playback-button,#tail::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0!important}
 </style>
 </head>
 <body>
-<video id="tail" src="q/tail-phone.mp4" poster="q/tail-poster.jpg" autoplay muted loop playsinline></video>
+<video id="tail" src="q/tail-phone.mp4" poster="q/tail-poster.jpg" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback></video>
+<script>
+// Хвост: если телефон не дал видео запуститься само (iPhone в энергосбережении и т.п.) — вместо кнопки Play
+// показываем картинку хвоста; при первом касании экрана снова пробуем запустить видео.
+(function(){var v=document.getElementById("tail");if(!v||!v.play)return;
+ function still(){if(v.id!=="tail")return;var i=new Image();i.src=v.poster;i.alt="";v.id="tailv";v.style.display="none";i.id="tail";
+  i.play=function(){return Promise.resolve()};i.pause=function(){};v.parentNode.insertBefore(i,v);
+  function retry(){var p=v.play();p&&p.then&&p.then(function(){if(i.parentNode)i.remove();v.style.display="";v.id="tail"}).catch(function(){})}
+  document.addEventListener("touchend",retry,{once:true});document.addEventListener("click",retry,{once:true})}
+ var p=v.play();if(p&&p.catch)p.catch(still);
+ setTimeout(function(){if(v.id==="tail"&&v.paused&&v.currentTime===0&&!document.hidden)still()},1800)})();
+</script>
 
 <!-- 1. Старт: логотип, название, одна кнопка -->
 <section class="scr on" id="s1">
