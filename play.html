@@ -178,8 +178,8 @@ function tick(ts){
   var t=Date.now()+off-G.startAt,cyc=G.T+G.R,s=S();
   if(t<0){
     var sec=Math.ceil(-t/1000);if(sec===lastSec)return;lastSec=sec;
-    if(sec<=5){if(phase!=="cd")show("cd");phase="cd";$("cdt").textContent=s.start;$("big").textContent=sec;$("big").className="";void $("big").offsetWidth;$("big").className="pop";vib(20)}
-    else{if(phase!=="wt")show("wt");phase="wt";$("m").innerHTML="<b style='font-size:1.6rem;color:var(--gold)'>"+esc(s.ready)+"</b>"}
+    // отсчёт крупно сразу, как телефон узнал о старте (цифры у всех по часам сервера); вибрация — только на последних 5
+    if(phase!=="cd")show("cd");phase="cd";$("cdt").textContent=s.start;$("big").textContent=sec;$("big").className="";void $("big").offsetWidth;$("big").className="pop";if(sec<=5)vib(20)
     return}
   var k=Math.floor(t/cyc);if(k>=QS.length)return;
   var ph=t%cyc;

@@ -160,7 +160,7 @@ function loop(){
   if(!G)return;if(!G.startAt){$("cd").textContent="Барлығы кіргенде бастаймыз · Начнём, когда все войдут";return}
   var t=now()-G.startAt,cyc=G.T+G.R;
   if(t<0){var sec=Math.ceil(-t/1000);$("cd").textContent="Дайындалыңыз! · Приготовьтесь!";
-    if(sec<=5&&sec!==lastCd){lastCd=sec;$("bigcd").style.display="flex";$("bigcd").innerHTML="<span>"+sec+"</span>"}return}
+    if(sec!==lastCd){lastCd=sec;$("bigcd").style.display="flex";$("bigcd").innerHTML="<span>"+sec+"</span>"}return}
   if(lastCd!==0){lastCd=0;$("bigcd").style.display="none"}
   var k=Math.floor(t/cyc);
   if(k>=G.n){if(last!=="end"){last="end";clearInterval(pj);finish()}return}
