@@ -148,15 +148,15 @@ var L={
  kk:{sv:"САУАЛНАМА",net:"Байланыс жоқ, қайта жіберіп көріңіз",al:"Сіз бұл сауалнамаға жауап бердіңіз. Рахмет!",an:"Сауалнама анонимді",at:"Біз аты-жөніңізді және табель нөміріңізді сұрамаймыз. Шынайы пікіріңізді бөлісіңіз.",st:"Бастау",
   q:"Сұрақ",of:"/",nx:"Келесі",send:"Жіберу",dh:"Бағаңызды таңдаңыз",lo:"1 — нашар",hi:"5 — өте жақсы",ph:"Пікіріңізді жазыңыз…",
   th:"Жауабыңызға рахмет!",tt:"Сіздің пікіріңіз келесі форумды жақсартуға көмектеседі.",
-  Q:["Форумға жалпы баға","Форумды ұйымдастыру","Өткізу орны","Кофе-брейктер мен түскі ас","Презентациялардың пайдалылығы","Викторина және командалық воркшоп","Сізге не ұнады?","Келесі жолы нені жақсартуға болады?"]},
+  Q:["Өткізу орны","Тіркеу және қонақтарды қарсы алу","Кофе-брейктер мен түскі ас","Презентациялар","Brainstorming","Форумға жалпы баға","Сізге не ұнады?","Келесі жолы нені жақсартуға болады?"]},
  ru:{sv:"ОПРОС",net:"Нет связи, попробуйте отправить ещё раз",al:"Вы уже прошли этот опрос. Спасибо!",an:"Опрос анонимный",at:"Мы не спрашиваем имя и табельный номер. Поделитесь честным мнением.",st:"Начать",
   q:"Вопрос",of:"из",nx:"Далее",send:"Отправить",dh:"Выберите оценку",lo:"1 — плохо",hi:"5 — отлично",ph:"Напишите ваше мнение…",
   th:"Спасибо за ответ!",tt:"Ваше мнение поможет сделать следующий форум лучше.",
-  Q:["Общая оценка форума","Организация форума","Место проведения","Кофе-брейки и обед","Полезность презентаций","Викторина и воркшоп команд","Что вам понравилось?","Что улучшить в следующий раз?"]},
+  Q:["Место проведения","Регистрация и встреча гостей","Кофе-брейки и обед","Презентации","Brainstorming","Общая оценка форума","Что вам понравилось?","Что улучшить в следующий раз?"]},
  en:{sv:"SURVEY",net:"No connection, please try sending again",al:"You have already completed this survey. Thank you!",an:"This survey is anonymous",at:"We don’t ask for your name or employee number. Please share your honest opinion.",st:"Start",
   q:"Question",of:"of",nx:"Next",send:"Send",dh:"Choose your rating",lo:"1 — poor",hi:"5 — excellent",ph:"Write your feedback…",
   th:"Thank you for your feedback!",tt:"Your opinion helps us make the next forum even better.",
-  Q:["Overall rating of the forum","Forum organisation","Venue","Coffee breaks & lunch","Usefulness of presentations","Quiz & team workshop","What did you like most?","What could we improve next time?"]}};
+  Q:["Venue","Registration & welcome","Coffee breaks & lunch","Presentations","Brainstorming","Overall rating of the forum","What did you like most?","What could we improve next time?"]}};
 var $=function(i){return document.getElementById(i)},P=new URLSearchParams(location.search),TEST=P.get("test")==="1",LG=null,S=null,v=0,k=0,ANS=[],LIKE="";
 var URL_="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJJYJOQzsit5gA16d4OPZCBN_1TKNJ7IWGGkhOWWg/exec";
 function ls(a,b){try{if(b===undefined)return localStorage.getItem(a);localStorage.setItem(a,b)}catch(e){return null}}
@@ -172,6 +172,9 @@ function setv(x){v=x;var e=$("eng"),i=$("ei");e.classList.toggle("wait",!x);i.sr
 $("ta").addEventListener("input",function(){$("nx2").disabled=!this.value.trim()});
 function texts(){if(!S)return;$("sv").textContent=S.sv;$("sv").classList.remove("tri");$("lo").textContent=S.lo;$("hi").textContent=S.hi;$("ah").textContent=S.an;$("at").textContent=S.at;$("startb").textContent=S.st;$("dh").textContent=S.dh;$("nx1").textContent=S.nx;$("nx2").textContent=S.send;$("ta").placeholder=S.ph;$("th").textContent=S.th;$("tt").textContent=S.tt}
 
+// В таблице колонки идут в прежнем порядке (Общая, Регистрация, Место, Кофе, Презентации, Brainstorming) —
+// вопрос k на экране записывается в колонку ST[k], чтобы итоги и старые ответы не съехали.
+var ST=[2,1,3,4,5,0];function toSheet(a){var r=[];for(var k=0;k<ST.length;k++)r[ST[k]]=a[k];return r}
 var NR=6;   // первые 6 вопросов — самолёт, потом 2 текстовых
 function ask(){prog(k);if(k<NR){$("rq").textContent=S.Q[k];setv(0);$("nx1").disabled=true;show("qr1")}
   else{$("tq").textContent=S.Q[k];$("ta").value="";$("nx2").disabled=true;$("nx2").textContent=k===S.Q.length-1?S.send:S.nx;$("er").textContent="";show("qt1");}
@@ -181,7 +184,7 @@ $("startb").onclick=function(){k=0;ANS=[];ask()};
 $("nx1").onclick=function(){ANS[k]=v;k++;ask()};
 $("nx2").onclick=function(){var t=$("ta").value.trim();if(!t)return;if(k===NR){LIKE=t;k++;ask();return}send(t,0)};
 function send(imp,n){var b=$("nx2");b.disabled=true;b.textContent="…";$("er").textContent="";
-  fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({survey:1,test:TEST?1:0,l:LG,r:ANS,like:LIKE,imp:imp})})
+  fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({survey:1,test:TEST?1:0,l:LG,r:toSheet(ANS),like:LIKE,imp:imp})})
   .then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw 0;if(!TEST)ls("svdone","1");thanks(false)})
   .catch(function(){if(n<2){setTimeout(function(){send(imp,n+1)},1500);return}b.disabled=false;b.textContent=S.send;$("er").textContent=S.net})}
 function thanks(already){$("tt").textContent=already?S.al:S.tt;show("ty");try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}}
