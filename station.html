@@ -134,7 +134,7 @@ var TEAMS=["IST","DXB","FRA","PEK","ICN","HKT","AYT","TGD","TAS","TBS"];   // т
 var DY=0;
 // Настройки зашиты в код (на экране их нет, браузер не может их подменить):
 // этикетка 58×40 мм, ДВЕ одинаковые этикетки на человека, без разворота, автопечать всегда.
-var LW=58,LH=40,TWO=true,FLIP=false,AUTO=true,SKEY="12345",SURL="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJJYJOQzsit5gA16d4OPZCBN_1TKNJ7IWGGkhOWWg/exec";
+var LW=60.5,LH=40,TWO=true,FLIP=true,AUTO=true,SKEY="12345",SURL="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJJYJOQzsit5gA16d4OPZCBN_1TKNJ7IWGGkhOWWg/exec";
 function ls(a,b){try{if(b===undefined)return localStorage.getItem(a);localStorage.setItem(a,b)}catch(e){return null}}
 function save(){}
 function msg(t,c){var m=$("mm");m.textContent=t;m.className="msg"+(c?" "+c:"")}
