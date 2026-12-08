@@ -182,8 +182,10 @@ function stat(){var off=offList().length,t=LAST.total;
   var n=wait.length+q.length;$("wt").textContent=n?"Ждут печати: "+n:" "}
 function flush(){if(AUTO){q=q.concat(wait);wait=[]}render();stat();next()}
 function next(){if(busy||!q.length)return;busy=true;var r=q.shift();
-  printNow(r,function(){busy=false;stat();next();
-    if(r.row)api("done","&row="+r.row).catch(function(){})})}
+  printNow(r,function(){busy=false;stat();next();if(r.row)markDone(r.row,0)})}
+// отметка «напечатан» в таблице: если Google занят или не ответил — повторяем (иначе после перезапуска станции бейдж напечатается второй раз)
+function markDone(row,n){api("done","&row="+row).then(function(x){return x.text()}).then(function(t){if(t!=="ok"&&t!=="bad")throw 0})
+  .catch(function(){if(n<12)setTimeout(function(){markDone(row,n+1)},Math.min(30000,2000*(n+1)))})}
 function why(m){
   if(/Forum registration/i.test(m))return "ключ не подошёл — проверьте ключ в настройках";
   if(/<|Sign in|accounts\.google/i.test(m))return "скрипт Google просит вход";
