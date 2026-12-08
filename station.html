@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#010c18">
 <title>Станция печати · NQZ Forum</title>
-<style id="pg">@page{size:58mm 40mm;margin:0}</style>
+<style id="pg">@page{margin:0}</style>
 <style>
 @font-face{font-family:F;src:url(q/futura-like.woff) format("woff");font-weight:500;font-display:swap;unicode-range:U+0000-03FF,U+2000-2BFF}
 @font-face{font-family:F;src:url(q/montserrat-cyr.woff) format("woff");font-weight:500;font-display:swap;unicode-range:U+0400-052F}
@@ -146,7 +146,8 @@ function tfetch(url,opt,ms){var c=window.AbortController?new AbortController():n
 /* ---------- этикетка ---------- */
 function spare(){return 2}   // страница на 2 мм короче этикетки, чтобы не заезжать на следующую
 function size(){var pw=LW,ph=LH-spare(),rot=ph>pw,st=document.documentElement.style;
-  $("pg").textContent="@page{size:"+pw+"mm "+ph+"mm;margin:0}";st.setProperty("--dy",DY+"mm");
+  $("pg").textContent="@page{margin:0}";   // размер листа берём из драйвера принтера (58×40, книжная) — иначе Chrome ставит «альбомную» и драйвер печатает боком
+  st.setProperty("--dy",DY+"mm");
   st.setProperty("--pw",pw+"mm");st.setProperty("--ph",ph+"mm");st.setProperty("--lw",(rot?ph:pw)+"mm");st.setProperty("--lh",(rot?pw:ph)+"mm");
   [].forEach.call(document.querySelectorAll("#badge .pg"),function(el){el.className="pg"+(rot?" rot":"")+(FLIP?" flip":"")});
   $("p2").style.display=TWO?"":"none"}
