@@ -67,7 +67,7 @@ details .card{margin-top:10px}
 #badge{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
 .pg{position:relative;width:var(--pw);height:var(--ph);overflow:hidden;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45);border-radius:1.5mm}
 .lab{-webkit-print-color-adjust:exact;print-color-adjust:exact;position:absolute;left:0;top:0;width:var(--lw);height:var(--lh);color:#000;background:#fff;font-family:"LabelInter",Arial,sans-serif;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.2mm 2.6mm;text-align:center}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.2mm 1.1mm 0 5.5mm;text-align:center}
 .pg.rot .lab{transform-origin:0 0;transform:translateX(var(--pw)) rotate(90deg)}
 .pg.rot.flip .lab{transform:translateY(var(--ph)) rotate(-90deg)}
 .pg.flip:not(.rot) .lab{transform:rotate(180deg) translateX(var(--dx,0mm))}
@@ -75,7 +75,7 @@ details .card{margin-top:10px}
 .lab .n,.lab .s{width:100%;font-weight:700;line-height:1.04;letter-spacing:.03em;white-space:nowrap;overflow-wrap:anywhere}
 .lab .s{font-weight:700;margin-top:1.2mm}
 /* команда — чёрная плашка в правом верхнем углу; у кого нет команды — вышка и NQZ */
-.lab{padding-top:calc(8.4mm + var(--top,0mm))}
+.lab{padding-top:calc(10.6mm + var(--top,0mm))}   /* имя чуть ниже и на 2,2 мм правее — по фото 08.12 */
 .lab .tm{-webkit-print-color-adjust:exact;print-color-adjust:exact;position:absolute;right:0;top:calc(var(--dy,0mm) + var(--top,0mm));display:flex;align-items:center;gap:1mm;padding:1.2mm 2mm 1.2mm 2.2mm;background:#000;color:#fff;
   border-bottom-left-radius:2.2mm;font-size:5.2mm;font-weight:700;letter-spacing:.08em;line-height:1}
 .lab .tm svg{height:4.4mm;width:4.4mm;flex:none}
