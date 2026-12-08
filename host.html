@@ -198,7 +198,7 @@ function fit(){var m=$("main"),q=$("q3").textContent?$("q3"):$("q2"),s=1;m.style
 addEventListener("resize",function(){if(/a$/.test(last))fit()});
 function showQ(k){$("tail").pause();
   pgk=k;$("ans").textContent="";prog(k);var h=$("host");h.classList.remove("lobbyon");h.classList.remove("showlb");var q=QS[k];$("qn").innerHTML="Сұрақ · Вопрос · Question <b>"+(k+1)+" / "+G.n+"</b>";
-  $("q1").textContent=q.kq;$("q2").textContent=q.q;anim($("q1"),"qin");anim($("q2"),"qin2");en3(QEN[q.q]&&QEN[q.q][0]);$("bar").style.display="";
+  $("q1").textContent=q.kq;$("q2").textContent=q.q;anim($("q1"),"qin");anim($("q2"),"qin2");en3(q.eq||(QEN[q.q]&&QEN[q.q][0]));$("bar").style.display="";
   var tl=$("tiles");tl.className="";tl.innerHTML=q.o.map(function(o,i){var kz=q.ko[i];return"<div class='tile c"+i+"'><span class='sh'>"+SH[i]+"</span>"+esc(kz)+(kz!==o?"<small>"+esc(o)+"</small>":"")+"<span class='n'></span><i class='fill'></i></div>"}).join("");
 ;fit()}
 function calc(k){

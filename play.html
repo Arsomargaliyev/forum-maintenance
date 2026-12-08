@@ -174,8 +174,8 @@ var QEN={
  "Кто совершил первый управляемый полёт на самолёте с мотором в 1903 году?":["Who made the first controlled powered aeroplane flight in 1903?",["The Wright brothers","The Montgolfier brothers","Louis Blériot","Alexander Mozhaysky"]],
  "Какой самый большой пассажирский самолёт в мире?":["What is the largest passenger aircraft in the world?",["Boeing 747","Airbus A380","Boeing 777X","Airbus A350"]],
  "Какой документ подтверждает, что самолёт годен к полётам?":["Which document confirms that an aircraft is fit to fly?",["Pilot licence","Logbook","Certificate of airworthiness","General declaration"]]};
-function qT(q){return LG==="kk"?q.kq:LG==="en"&&QEN[q.q]?QEN[q.q][0]:q.q}
-function qO(q){return LG==="kk"?q.ko:LG==="en"&&QEN[q.q]?QEN[q.q][1]:q.o}
+function qT(q){return LG==="kk"?q.kq:LG==="en"?(q.eq||(QEN[q.q]&&QEN[q.q][0])||q.q):q.q}   // английский — с сервера (eq), запасной — словарь QEN
+function qO(q){return LG==="kk"?q.ko:LG==="en"?(q.eo||(QEN[q.q]&&QEN[q.q][1])||q.o):q.o}
 function S(){return L[LG]}
 try{me=JSON.parse(localStorage.getItem("pq")||"null");LG=localStorage.getItem("plang");DEV=localStorage.getItem("pdev")||""}catch(e){}
 if(!DEV){DEV=Math.random().toString(36).slice(2,10);try{localStorage.setItem("pdev",DEV)}catch(e){}}
