@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Музыка форума</title>
+<style>
+html,body{margin:0;height:100%;background:#010B18;color:#fff;font-family:Arial,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:28px 20px}
+h1{font-size:22px;margin:0 0 4px;color:#d9b45b}
+.sub{color:#9fb0c8;font-size:14px;margin-bottom:22px}
+.now{font-size:26px;font-weight:700;min-height:34px;margin-bottom:14px}
+audio{width:100%;margin-bottom:16px}
+.btns{display:flex;gap:10px;margin-bottom:22px}
+button{background:#d9b45b;color:#010B18;border:0;border-radius:10px;padding:14px 22px;font-size:18px;font-weight:700;cursor:pointer}
+button.o{background:#1b2a40;color:#fff}
+ol{padding-left:26px;margin:0;line-height:1.9;font-size:16px;color:#c9d6ea}
+li{cursor:pointer}li.on{color:#d9b45b;font-weight:700}
+.big{position:fixed;inset:0;background:#010B18ee;display:flex;align-items:center;justify-content:center}
+.big button{font-size:30px;padding:26px 48px}
+</style></head><body>
+<div class="big" id="big"><button id="go">▶ Включить музыку</button></div>
+<div class="w">
+<h1>NQZ Maintenance Forum 2026 — музыка</h1>
+<div class="sub">Играет по кругу: после последней песни — снова первая. Громкость — на ноутбуке/колонках. Нужен интернет.</div>
+<div class="now" id="now"></div>
+<audio id="a" controls preload="auto"></audio>
+<div class="btns"><button class="o" id="pv">⏮ Назад</button><button id="pp">⏸ Пауза</button><button class="o" id="nx">Дальше ⏭</button></div>
+<ol id="ls"></ol>
+</div>
+<script>
+var T=[{"f": "https://dl.techlib.app/Getting%20Ready/Adventure%20of%20a%20Lifetime%20%5BXsMpXczOIPs%5D.mp3", "t": "Adventure of a Lifetime"}, {"f": "https://dl.techlib.app/Getting%20Ready/Best%20Day%20Of%20My%20Life%20%28Single%20Version%29%20%5BB9PzzAX9Jcw%5D.mp3", "t": "Best Day Of My Life (Single Version)"}, {"f": "https://dl.techlib.app/Getting%20Ready/CAN%27T%20STOP%20THE%20FEELING%21%20%28from%20DreamWorks%20Animation%27s%20%EF%BC%82TROLLS%EF%BC%82%29%20%5B6p3E7OMw52g%5D.mp3", "t": "CAN'T STOP THE FEELING! (from DreamWorks Animation's \"TROLLS\")"}, {"f": "https://dl.techlib.app/Getting%20Ready/Cool%20Kids%20%5BRVmDV6xgjWQ%5D.mp3", "t": "Cool Kids"}, {"f": "https://dl.techlib.app/Getting%20Ready/Feel%20It%20Still%20%5BOPKTk5vUtDY%5D.mp3", "t": "Feel It Still"}, {"f": "https://dl.techlib.app/Getting%20Ready/Firework%20%5BO1M8Sl0Ab_U%5D.mp3", "t": "Firework"}, {"f": "https://dl.techlib.app/Getting%20Ready/I%20Feel%20It%20Coming%20%5BiIWoYaJRryw%5D.mp3", "t": "I Feel It Coming"}, {"f": "https://dl.techlib.app/Getting%20Ready/I%20Look%20to%20You%20%5BcTE50OQOshM%5D.mp3", "t": "I Look to You"}, {"f": "https://dl.techlib.app/Getting%20Ready/Light%20%26%20Sound%20%5B9_AxR93XI3k%5D.mp3", "t": "Light & Sound"}, {"f": "https://dl.techlib.app/Getting%20Ready/Love%20Me%20Again%20%5BEfqsJm6BKng%5D.mp3", "t": "Love Me Again"}, {"f": "https://dl.techlib.app/Getting%20Ready/On%20Top%20Of%20The%20World%20%5B026v72OFJJ0%5D.mp3", "t": "On Top Of The World"}, {"f": "https://dl.techlib.app/Getting%20Ready/One%20Kiss%20%5BkYBn2LqGpnw%5D.mp3", "t": "One Kiss"}, {"f": "https://dl.techlib.app/Getting%20Ready/Proud%20%5BorounhJzjH4%5D.mp3", "t": "Proud"}, {"f": "https://dl.techlib.app/Getting%20Ready/Run%20This%20World%20%28Thats%20Nice%20Mix%29%20%5BIGSfKvlisvk%5D.mp3", "t": "Run This World (Thats Nice Mix)"}, {"f": "https://dl.techlib.app/Getting%20Ready/Sugar%20%5BgKylgPPzJHk%5D.mp3", "t": "Sugar"}, {"f": "https://dl.techlib.app/Getting%20Ready/This%20Is%20What%20You%20Came%20For%20%5BzCh4jIWOKrI%5D.mp3", "t": "This Is What You Came For"}, {"f": "https://dl.techlib.app/Getting%20Ready/You%27ve%20Got%20The%20Love%20%5BB54JPZHDoXw%5D.mp3", "t": "You've Got The Love"}],i=0,a=document.getElementById("a");
+function src(f){return f}   // песни — с сервера организаторов форума
+var ls=document.getElementById("ls");
+T.forEach(function(t,k){var li=document.createElement("li");li.textContent=t.t;li.onclick=function(){play(k)};ls.appendChild(li)});
+function play(k){i=(k+T.length)%T.length;a.src=src(T[i].f);a.play().catch(function(){});
+  document.getElementById("now").textContent="♪ "+T[i].t;
+  [].forEach.call(ls.children,function(li,n){li.className=n===i?"on":""})}
+a.addEventListener("ended",function(){play(i+1)});          // по кругу
+a.addEventListener("error",function(){setTimeout(function(){play(i+1)},500)});   // битый файл — пропускаем
+a.addEventListener("play",function(){document.getElementById("pp").textContent="⏸ Пауза"});
+a.addEventListener("pause",function(){document.getElementById("pp").textContent="▶ Играть"});
+document.getElementById("nx").onclick=function(){play(i+1)};
+document.getElementById("pv").onclick=function(){play(i-1)};
+document.getElementById("pp").onclick=function(){a.paused?a.play():a.pause()};
+document.getElementById("go").onclick=function(){document.getElementById("big").style.display="none";play(0)};
+</script></body></html>
