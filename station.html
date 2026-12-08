@@ -108,8 +108,8 @@ details .card{margin-top:10px}
    <h2>Ручная регистрация</h2>
    <div class="sm">Для тех, кто без телефона или кого нет в списке. Латиницей, как в паспорте. Табельный не нужен.</div>
    <div class="r">
-    <div><label class="f" for="ms">Фамилия · Surname</label><input type="text" id="ms" placeholder="KASSYMOVA" autocomplete="off" spellcheck="false"></div>
     <div><label class="f" for="mn">Имя · Name</label><input type="text" id="mn" placeholder="AIGERIM" autocomplete="off" spellcheck="false"></div>
+    <div><label class="f" for="ms">Фамилия · Surname</label><input type="text" id="ms" placeholder="KASSYMOVA" autocomplete="off" spellcheck="false"></div>
    </div>
    <button class="btn" id="add">Зарегистрировать и напечатать</button>
    <div class="msg" id="mm" role="status"></div>
@@ -196,18 +196,18 @@ function start(){U=SURL;K=SKEY;
 var LR=0;
 function clean(s){return s.trim().toUpperCase().replace(/\s+/g," ")}
 function isLat(s){return /^[A-Z][A-Z '\-]*$/.test(s)}
-$("ms").addEventListener("keydown",function(e){if(e.key==="Enter")$("mn").focus()});
-$("mn").addEventListener("keydown",function(e){if(e.key==="Enter")$("add").click()});
+$("mn").addEventListener("keydown",function(e){if(e.key==="Enter")$("ms").focus()});
+$("ms").addEventListener("keydown",function(e){if(e.key==="Enter")$("add").click()});
 $("add").onclick=function(){
   var s=clean($("ms").value),n=clean($("mn").value);$("dupm").style.display="none";
-  if(!s||!n){msg("Впишите фамилию и имя","bad");return}
-  if(!isLat(s)||!isLat(n)){msg("Только латинские буквы, как в паспорте (например KASSYMOVA AIGERIM)","bad");return}
+  if(!s||!n){msg("Впишите имя и фамилию","bad");return}
+  if(!isLat(s)||!isLat(n)){msg("Только латинские буквы, как в паспорте (например AIGERIM KASSYMOVA)","bad");return}
   if(!timer)start();if(!U||!K)return;
   $("add").disabled=true;msg("Регистрируем…");
   tfetch(U,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:K,rows:[{surname:s,name:n}]})})
   .then(function(r){return r.text()}).then(function(x){var r;try{r=JSON.parse(x)}catch(e){throw new Error("google")}
-    if(r.ok){$("ms").value=$("mn").value="";msg("Готово: "+r.surname+" "+r.name+(r.team?" · команда "+r.team:"")+". Печать через пару секунд.","ok");setTimeout(poll,600);return}
-    if(r.err==="dup"){LR=r.row;$("dupt").innerHTML="";var b=document.createElement("b");b.textContent=(r.surname||s)+" "+(r.name||n);
+    if(r.ok){$("ms").value=$("mn").value="";$("mn").focus();msg("Готово: "+r.name+" "+r.surname+(r.team?" · команда "+r.team:"")+". Печать через пару секунд.","ok");setTimeout(poll,600);return}
+    if(r.err==="dup"){LR=r.row;$("dupt").innerHTML="";var b=document.createElement("b");b.textContent=(r.name||n)+" "+(r.surname||s);
       $("dupt").appendChild(document.createTextNode("Уже зарегистрирован(а) сегодня: "));$("dupt").appendChild(b);
       $("dupt").appendChild(document.createTextNode((r.team?" · "+r.team:"")+". Новая строка не добавлена."));$("dupm").style.display="block";msg("");return}
     msg(r.err==="bad"?"Только латинские буквы, как в паспорте":"Не сохранилось: "+r.err,"bad")})
