@@ -70,7 +70,7 @@ details .card{margin-top:10px}
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.2mm 2.6mm;text-align:center}
 .pg.rot .lab{transform-origin:0 0;transform:translateX(var(--pw)) rotate(90deg)}
 .pg.rot.flip .lab{transform:translateY(var(--ph)) rotate(-90deg)}
-.pg.flip:not(.rot) .lab{transform:rotate(180deg)}
+.pg.flip:not(.rot) .lab{transform:rotate(180deg) translateX(var(--dx,0mm))}
 .lab>*{position:relative;top:var(--dy,0mm)}
 .lab .n,.lab .s{width:100%;font-weight:700;line-height:1.04;letter-spacing:.03em;white-space:nowrap;overflow-wrap:anywhere}
 .lab .s{font-weight:700;margin-top:1.2mm}
@@ -132,8 +132,10 @@ var $=function(i){return document.getElementById(i)},q=[],wait=[],busy=false,see
 var TEAMS=["IST","DXB","FRA","PEK","ICN","HKT","AYT","TGD","TAS","TBS"];   // те же 10 команд, что в скрипте Google
 // Принтер XP-365B настроен (Gap Offset 0, Tear Off) — сдвига нет. Если понадобится сдвиг вниз — менять здесь (мм).
 var DY=0;
-// Xprinter теряет верхние ~10 мм этикетки (начинает печать не с края) — оставляем сверху пустую полосу, всё ниже неё
-var TOP=0;
+// Xprinter не печатает верхние ~8 мм этикетки (замерено линейкой ruler.html) — оставляем сверху пустую полосу, всё ниже неё
+var TOP=9;
+// по линейке (ruler.html) печать уезжает вправо ~1,5 мм — сдвигаем влево
+var DX=-1.5;
 // Настройки зашиты в код (на экране их нет, браузер не может их подменить):
 // этикетка 58×40 мм, ДВЕ одинаковые этикетки на человека, без разворота, автопечать всегда.
 var LW=58,LH=40,TWO=true,FLIP=true,AUTO=true,SKEY="12345",SURL="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJJYJOQzsit5gA16d4OPZCBN_1TKNJ7IWGGkhOWWg/exec";
@@ -149,7 +151,7 @@ function tfetch(url,opt,ms){var c=window.AbortController?new AbortController():n
 function spare(){return 2}   // страница на 2 мм короче этикетки, чтобы не заезжать на следующую
 function size(){var pw=LW,ph=LH-spare(),rot=ph>pw,st=document.documentElement.style;
   $("pg").textContent="@page{margin:0}";   // размер листа берём из драйвера принтера (58×40, книжная) — иначе Chrome ставит «альбомную» и драйвер печатает боком
-  st.setProperty("--dy",DY+"mm");st.setProperty("--top",TOP+"mm");
+  st.setProperty("--dy",DY+"mm");st.setProperty("--top",TOP+"mm");st.setProperty("--dx",DX+"mm");
   st.setProperty("--pw",pw+"mm");st.setProperty("--ph",ph+"mm");st.setProperty("--lw",(rot?ph:pw)+"mm");st.setProperty("--lh",(rot?pw:ph)+"mm");
   [].forEach.call(document.querySelectorAll("#badge .pg"),function(el){el.className="pg"+(rot?" rot":"")+(FLIP?" flip":"")});
   $("p2").style.display=TWO?"":"none"}
