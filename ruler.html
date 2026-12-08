@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title> </title>
+<!-- Пробная этикетка-линейка: те же размеры и разворот, что на станции печати.
+     По фото видно, какие миллиметры попали на этикетку, — по ним подгоняется сдвиг (TOP в station.html). -->
+<style>
+@page{margin:0}
+html,body{margin:0;background:#fff;color:#000;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{position:relative;width:58mm;height:38mm;overflow:hidden;page-break-after:always;break-after:page}
+.pg:last-child{page-break-after:auto;break-after:auto}
+.lab{position:absolute;left:0;top:0;width:58mm;height:38mm;transform:rotate(180deg)}
+.ln{position:absolute;left:0;width:58mm;border-top:.3mm solid #000}
+.ln.k{border-top-width:.6mm}
+.ln b{position:absolute;left:1.5mm;top:.4mm;font-size:3.2mm;line-height:1}
+.ln i{position:absolute;right:1.5mm;top:.4mm;font-size:3.2mm;line-height:1;font-style:normal;font-weight:700}
+.side{position:absolute;top:0;height:38mm;border-left:.6mm solid #000}
+.up{position:absolute;left:22mm;top:12mm;font-size:5mm;font-weight:700}
+@media screen{body{padding:20px;background:#eee}.pg{background:#fff;margin-bottom:10px;box-shadow:0 2px 8px #0003}}
+</style>
+</head>
+<body>
+<div class="pg"><div class="lab" id="a"></div></div>
+<div class="pg"><div class="lab" id="b"></div></div>
+<script>
+function fill(el){
+  var h="";
+  for(var y=0;y<=36;y+=2){var k=y%10===0;
+    h+='<div class="ln'+(k?' k':'')+'" style="top:'+y+'mm">'+(y%4===0?'<b>'+y+'</b><i>'+y+'</i>':'')+'</div>';}
+  h+='<div class="side" style="left:0"></div><div class="side" style="left:57.4mm"></div>';
+  h+='<div class="up">▲ ВЕРХ</div>';
+  el.innerHTML=h;
+}
+fill(document.getElementById("a"));fill(document.getElementById("b"));
+setTimeout(function(){window.print()},400);
+</script>
+</body>
+</html>
