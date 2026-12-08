@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Brainstorming · NQZ Forum</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:F;src:url(q/futura-like.woff) format("woff")}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#010B18}
+#wrap{position:absolute;left:50%;top:50%;width:1920px;height:1080px}
+.pg{position:relative;width:1920px;height:1080px;background:#010B18;font-family:F,Arial,sans-serif;color:#fff}
+.fr{position:absolute;inset:16px;border:1.5px solid rgba(210,170,118,.7)}
+.tail{position:absolute;left:40px;top:28px;width:230px;height:170px;background:url(q/tail-bg.png) no-repeat;background-size:300px auto;background-position:-10px -285px;mix-blend-mode:lighten;cursor:pointer;
+ -webkit-mask:linear-gradient(to right,#000 65%,transparent 100%)}
+.ti{position:absolute;left:280px;top:70px;width:540px}
+.bs{position:absolute;left:858px;top:86px;font-size:66px;line-height:1;letter-spacing:.1em;font-weight:500;background:linear-gradient(180deg,#F0D8A8 0%,#DABD8A 45%,#C2A068 100%);-webkit-background-clip:text;color:transparent;padding:8px 0}
+.lo{position:absolute;right:62px;top:76px;width:270px}
+.hl{position:absolute;left:62px;right:62px;top:220px;height:1.5px;background:linear-gradient(90deg,transparent,#D2AA76 15%,#D2AA76 85%,transparent);opacity:.55}
+.sub{position:absolute;left:96px;top:252px}
+.sub small{display:block;font-size:32px;letter-spacing:.3em;color:#cfd8e8;margin-bottom:12px}
+.sub b{display:block;font-size:62px;letter-spacing:.07em;font-weight:500;color:#D2AA76}
+.tm{position:absolute;right:90px;top:244px;width:390px;height:136px;border:2px solid rgba(210,170,118,.7);border-radius:24px;display:flex;align-items:center;justify-content:center;gap:22px;background:rgba(14,38,72,.6)}
+.tm svg{width:58px;height:58px;color:#D2AA76;flex:none}
+.tm span{font-size:96px;line-height:1;letter-spacing:.04em;color:#F0D8A8;font-variant-numeric:tabular-nums}
+.tm.idle span{opacity:.55}
+.tm.end{border-color:#e5534b}.tm.end span{color:#ff7b72;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+.grid{position:absolute;left:90px;right:90px;top:404px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px 36px}
+.c{position:relative;height:300px;border:1.5px solid rgba(210,170,118,.45);border-radius:24px;background:linear-gradient(160deg,rgba(14,38,72,.85),rgba(4,18,38,.85));padding:22px 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.n{position:absolute;left:18px;top:18px;width:58px;height:58px;border-radius:50%;border:2px solid #D2AA76;color:#D2AA76;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:500}
+.ic{flex:none;width:74px;height:74px;color:#D2AA76}
+.t{font-size:43px;line-height:1.15;letter-spacing:.01em;font-weight:500}
+</style></head><body>
+<div id="wrap"><div class="pg">
+ <div class="fr"></div><div class="tail" title=""></div>
+ <img class="ti" src="q/title.png"><div class="bs">BRAINSTORMING</div><img class="lo" src="q/logo.png"><div class="hl"></div>
+ <div class="sub"><small>SUBJECT</small><b>CURRENT PROCEDURES IMPROVEMENT</b></div>
+ <div class="tm idle" id="tm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.8 1.8M9.5 2.8h5M12 2.8v2.7"/></svg><span id="tv">15:00</span></div>
+ <div class="grid">
+  <div class="c"><div class="n">1</div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="m8.5 10 1.3 1.3 2.4-2.4M8.5 15.5l1.3 1.3 2.4-2.4M14 10.3h2.5M14 15.8h2.5"/></svg><div class="t">Procedure<br>to be improved</div></div>
+  <div class="c"><div class="n">2</div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><path d="M12 17.6v.01"/></svg><div class="t">Why it needs<br>improving</div></div>
+  <div class="c"><div class="n">3</div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M12 8v5M12 16v.01"/></svg><div class="t">Risk to Air Astana<br>Maintenance or<br>Air Astana Group</div></div>
+  <div class="c"><div class="n">4</div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><div class="t">What are the<br>improvements offered</div></div>
+  <div class="c"><div class="n">5</div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="7" rx="5.5" ry="2.2"/><path d="M2.5 7v4c0 1.2 2.5 2.2 5.5 2.2M2.5 11v4c0 1.2 2.5 2.2 5.5 2.2"/><path d="M13.5 7v1.5"/><circle cx="16.5" cy="15.5" r="5.5"/><path d="M16.5 12.8v2.9l1.9 1.2"/></svg><div class="t">What is required<br>for change including<br>money / time</div></div>
+  <div class="c"><div class="n">6</div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m6.5 15 4-4 3 3 6-6.5"/><path d="M15 7.5h4.5V12"/></svg><div class="t">What is your<br>expected outcome<br>cost / time savings</div></div>
+ </div>
+</div></div>
+<audio id="au" preload="auto"></audio>
+<script>
+var DUR=15*60,SONGS=["b1","b2","b3","b4"],K=(location.hash.match(/k=([\w-]+)/)||[])[1]||"";   // песни — из закрытого хранилища, только по ссылке с ключом
+var i=0,end=0,tick=null,au=document.getElementById("au"),tm=document.getElementById("tm"),tv=document.getElementById("tv");
+function fitScr(){var s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById("wrap").style.transform="translate(-50%,-50%) scale("+s+")"}
+addEventListener("resize",fitScr);fitScr();
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function play(k){i=k%SONGS.length;au.src="https://forum-music.ars-30-07-1994.workers.dev/s/"+SONGS[i]+".mp3?k="+K;au.volume=1;au.play().catch(function(){})}
+au.addEventListener("ended",function(){if(tick)play(i+1)});           // песни по кругу, пока идёт таймер
+function fadeOut(){var v=au.volume,f=setInterval(function(){v-=.05;if(v<=0){clearInterval(f);au.pause()}else au.volume=v},150)}
+function upd(){var left=(end-Date.now())/1000;tv.textContent=fmt(left);
+  if(left<=0){clearInterval(tick);tick=null;tm.className="tm end";fadeOut()}}
+// нажатие на хвост: старт. Во время отсчёта повторное нажатие ничего не делает; после окончания — новый отсчёт.
+document.querySelector(".tail").addEventListener("click",function(){if(tick)return;
+  end=Date.now()+DUR*1000;tm.className="tm";play(0);upd();tick=setInterval(upd,250)});
+</script>
+</body></html>
