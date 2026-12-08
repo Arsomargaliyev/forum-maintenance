@@ -66,7 +66,7 @@ details .card{margin-top:10px}
 @media screen{#prev{position:absolute;left:-9999px;top:0}}
 #badge{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
 .pg{position:relative;width:var(--pw);height:var(--ph);overflow:hidden;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45);border-radius:1.5mm}
-.lab{position:absolute;left:0;top:0;width:var(--lw);height:var(--lh);color:#000;background:#fff;font-family:"LabelInter",Arial,sans-serif;
+.lab{-webkit-print-color-adjust:exact;print-color-adjust:exact;position:absolute;left:0;top:0;width:var(--lw);height:var(--lh);color:#000;background:#fff;font-family:"LabelInter",Arial,sans-serif;
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.2mm 2.6mm;text-align:center}
 .pg.rot .lab{transform-origin:0 0;transform:translateX(var(--pw)) rotate(90deg)}
 .pg.rot.flip .lab{transform:translateY(var(--ph)) rotate(-90deg)}
@@ -76,7 +76,7 @@ details .card{margin-top:10px}
 .lab .s{font-weight:700;margin-top:1.2mm}
 /* команда — чёрная плашка в правом верхнем углу; у кого нет команды — вышка и NQZ */
 .lab{padding-top:8.4mm}
-.lab .tm{position:absolute;right:0;top:var(--dy,0mm);display:flex;align-items:center;gap:1mm;padding:1.2mm 2mm 1.2mm 2.2mm;background:#000;color:#fff;
+.lab .tm{-webkit-print-color-adjust:exact;print-color-adjust:exact;position:absolute;right:0;top:var(--dy,0mm);display:flex;align-items:center;gap:1mm;padding:1.2mm 2mm 1.2mm 2.2mm;background:#000;color:#fff;
   border-bottom-left-radius:2.2mm;font-size:5.2mm;font-weight:700;letter-spacing:.08em;line-height:1}
 .lab .tm svg{height:4.4mm;width:4.4mm;flex:none}
 /* печать: светлая схема, иначе Chrome красит поля вокруг этикетки тёмным (чёрные полосы сверху и снизу) */
@@ -164,7 +164,8 @@ function show(r){size();
   setTeam($("aT"),r.team);setTeam($("bT"),r.team);
   var k=Math.min(LW,LH)/40;
   fitLab($("p1").firstChild,$("aN"),$("aS"),10*k,7.5*k);fitLab($("p2").firstChild,$("bN"),$("bS"),10*k,7.5*k)}
-function printNow(r,cb){show(r);setTimeout(function(){window.print();setTimeout(cb,700)},150)}
+// при печати пустой заголовок — даже если в Chrome включены колонтитулы, названия страницы не будет
+function printNow(r,cb){show(r);var t=document.title;setTimeout(function(){document.title=" ";window.print();document.title=t;setTimeout(cb,700)},150)}
 
 /* ---------- очередь печати ---------- */
 function render(){var el=$("wl");el.textContent="";wait.forEach(function(r){var d=document.createElement("div");d.className="row";
