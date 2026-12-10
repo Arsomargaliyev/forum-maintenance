@@ -39,7 +39,14 @@ h2{margin:0 0 10px;font-size:1.25rem;font-weight:500}
 /* поля и кнопки */
 label.f{display:block;margin:12px 0 6px;font-size:.95rem}
 input[type=text],input[type=password],input[type=number],input[type=url]{width:100%;font-size:1.15rem;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(1,12,24,.6);color:#fff}
-#ms,#mn{text-transform:uppercase;letter-spacing:.04em}
+#ms,#mn,#mt{text-transform:uppercase;letter-spacing:.04em}
+/* подсказки из списка сотрудников */
+.sug{display:none;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(1,12,24,.85)}
+.sug button{display:flex;width:100%;gap:10px;align-items:baseline;text-align:left;padding:10px 14px;border:0;border-top:1px solid rgba(210,170,118,.15);background:transparent;color:var(--text);font-size:1.05rem;cursor:pointer}
+.sug button:first-child{border-top:0}
+.sug button:hover,.sug button.on{background:rgba(210,170,118,.18)}
+.sug button span{flex:1;letter-spacing:.03em}.sug button small{color:var(--muted);font-size:.85rem}
+.who{margin-top:6px;min-height:1.2em;font-size:.92rem;color:var(--muted)}.who.ok{color:var(--ok)}.who.bad{color:var(--warn)}
 input::placeholder{text-transform:none;color:#6f84a8;letter-spacing:0}
 input:focus{outline:2px solid var(--gold);border-color:transparent}
 .r{display:flex;gap:10px}.r>*{flex:1;min-width:0}
@@ -106,11 +113,15 @@ details .card{margin-top:10px}
   <!-- справа: ручная регистрация -->
   <div class="card">
    <h2>Ручная регистрация</h2>
-   <div class="sm">Для тех, кто без телефона или кого нет в списке. Латиницей, как в паспорте. Табельный не нужен.</div>
+   <div class="sm">Для тех, кто без телефона или кого нет в списке. Можно: только табельный; или начать печатать имя/фамилию и выбрать из подсказок; или гость — имя и фамилия латиницей, без табельного.</div>
+   <label class="f" for="mt">Табельный · Staff ID <span class="sm">(если знает)</span></label><input type="text" id="mt" placeholder="необязательно" autocomplete="off" spellcheck="false" inputmode="text">
+   <div class="who" id="mtw"></div>
    <div class="r">
     <div><label class="f" for="mn">Имя · Name</label><input type="text" id="mn" placeholder="AIGERIM" autocomplete="off" spellcheck="false"></div>
     <div><label class="f" for="ms">Фамилия · Surname</label><input type="text" id="ms" placeholder="KASSYMOVA" autocomplete="off" spellcheck="false"></div>
    </div>
+   <div class="sug" id="sug" role="listbox"></div>
+   <div class="who" id="msw"></div>
    <button class="btn" id="add">Зарегистрировать и напечатать</button>
    <div class="msg" id="mm" role="status"></div>
    <div class="box" id="dupm"><div id="dupt" style="margin-bottom:4px"></div><div class="r"><button class="btn o" id="rpb">Распечатать повторно</button><button class="btn o" id="delb">Удалить регистрацию</button></div></div>
@@ -200,37 +211,70 @@ function poll(){if(polling)return;polling=true;tfetch(U+"?action=pending&v=2&key
 function start(){U=SURL;K=SKEY;
   save();size();clearInterval(timer);poll();timer=setInterval(poll,2000)}
 
-/* ---------- ручная регистрация (без табельного) ---------- */
-var LR=0;
+/* ---------- ручная регистрация: по табельному / из подсказок / гость ----------
+   Подсказки — запрос на сервер (до 8 человек по первым буквам), весь список на станцию не скачивается. */
+var LR=0,EID=0,SUG=[],SI=-1,ST=null,TT=null,TAB=null;   // EID — человек, выбранный из подсказок; TAB — кто по табельному (false — нет в списке)
 function clean(s){return s.trim().toUpperCase().replace(/\s+/g," ")}
 function isLat(s){return /^[A-Z][A-Z '\-]*$/.test(s)}
-$("mn").addEventListener("keydown",function(e){if(e.key==="Enter")$("ms").focus()});
-$("ms").addEventListener("keydown",function(e){if(e.key==="Enter")$("add").click()});
+function tabv(){return $("mt").value.replace(/\s+/g,"").toUpperCase()}
+function who(id,t,c){$(id).textContent=t||"";$(id).className="who"+(c?" "+c:"")}
+function hideSug(){SUG=[];SI=-1;$("sug").style.display="none";$("sug").textContent=""}
+function resetForm(){$("ms").value=$("mn").value=$("mt").value="";EID=0;TAB=null;who("mtw");who("msw");hideSug();$("mt").focus()}
+function drawSug(){var b=$("sug");b.textContent="";
+  SUG.forEach(function(p,i){var x=document.createElement("button");x.type="button";x.className=i===SI?"on":"";
+    var a=document.createElement("span");a.textContent=p.name+" "+p.surname;var t=document.createElement("small");t.textContent="таб. "+p.t;
+    x.appendChild(a);x.appendChild(t);x.onmousedown=function(e){e.preventDefault();pick(p)};b.appendChild(x)});
+  b.style.display=SUG.length?"block":"none"}
+function pick(p){EID=p.id;$("mn").value=p.name;$("ms").value=p.surname;$("mt").value="";TAB=null;who("mtw");hideSug();
+  who("msw","✓ Из списка сотрудников (таб. "+p.t+"). Enter — зарегистрировать.","ok");$("add").focus()}
+function askSug(){clearTimeout(ST);ST=setTimeout(function(){var s=clean($("ms").value),n=clean($("mn").value),want=s+"|"+n;
+  if((s+n).replace(/[^A-ZА-ЯЁӘҒҚҢӨҰҮҺІ]/g,"").length<2){hideSug();who("msw");return}
+  api("find","&s="+encodeURIComponent(s)+"&n="+encodeURIComponent(n)).then(function(r){return r.json()}).then(function(d){
+    if(EID||clean($("ms").value)+"|"+clean($("mn").value)!==want)return;   // уже печатают дальше — ждём следующий ответ
+    SUG=(d&&d.rows)||[];SI=SUG.length?0:-1;drawSug();
+    who("msw",SUG.length?"":(s&&n?"В списке нет — зарегистрируем как гостя, без табельного":""),"bad")}).catch(function(){})},180)}
+function onName(){if(EID){EID=0;who("msw")}askSug()}
+function keys(e,nxt){
+  if(SUG.length&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();SI=(SI+(e.key==="ArrowDown"?1:SUG.length-1))%SUG.length;drawSug();return}
+  if(e.key==="Escape"){hideSug();return}
+  if(e.key==="Enter"){e.preventDefault();if(SUG.length&&SI>=0){pick(SUG[SI]);return}nxt()}}
+function blurSug(){setTimeout(function(){var f=document.activeElement;if(f!==$("mn")&&f!==$("ms"))hideSug()},150)}
+["mn","ms"].forEach(function(i){$(i).addEventListener("input",onName);$(i).addEventListener("blur",blurSug)});
+$("mn").addEventListener("keydown",function(e){keys(e,function(){$("ms").focus()})});
+$("ms").addEventListener("keydown",function(e){keys(e,function(){$("add").click()})});
+// табельный: как только набран — показываем, кто это (только точное совпадение)
+$("mt").addEventListener("input",function(){clearTimeout(TT);TAB=null;var t=tabv();if(!t){who("mtw");return}who("mtw","Ищем…");
+  TT=setTimeout(function(){api("find","&tab="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(d){
+    if(tabv()!==t)return;var p=d&&d.rows&&d.rows[0];TAB=p||false;
+    if(p){EID=0;$("mn").value=p.name;$("ms").value=p.surname;hideSug();who("msw");who("mtw","✓ "+p.name+" "+p.surname+" — Enter, чтобы зарегистрировать","ok")}
+    else who("mtw",d&&d.err?"":"Такого табельного нет в списке. Впишите имя и фамилию — зарегистрируем как гостя.","bad")}).catch(function(){who("mtw")})},350)});
+$("mt").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(TAB)$("add").click();else $("mn").focus()}});
 $("add").onclick=function(){
-  var s=clean($("ms").value),n=clean($("mn").value);$("dupm").style.display="none";
-  if(!s||!n){msg("Впишите имя и фамилию","bad");return}
-  if(!isLat(s)||!isLat(n)){msg("Только латинские буквы, как в паспорте (например AIGERIM KASSYMOVA)","bad");return}
+  var s=clean($("ms").value),n=clean($("mn").value),t=tabv();$("dupm").style.display="none";hideSug();
+  if(!EID&&!t&&(!s||!n)){msg("Впишите табельный или имя и фамилию","bad");return}
+  if(!EID&&!TAB&&(s||n||!t)&&(!isLat(s)||!isLat(n))){msg(!s||!n?"Впишите и имя, и фамилию":"Только латинские буквы, как в паспорте (например AIGERIM KASSYMOVA)","bad");return}
   if(!timer)start();if(!U||!K)return;
+  var row=EID?{eid:EID,surname:s,name:n}:{tab:TAB===false?"":t,surname:s,name:n};   // табельного нет в списке — гость без табельного
   $("add").disabled=true;msg("Регистрируем…");
-  tfetch(U,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:K,rows:[{surname:s,name:n}]})})
+  tfetch(U,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:K,rows:[row]})})
   .then(function(r){return r.text()}).then(function(x){var r;try{r=JSON.parse(x)}catch(e){throw new Error("google")}
-    if(r.ok){$("ms").value=$("mn").value="";$("mn").focus();msg("Готово: "+r.name+" "+r.surname+(r.team?" · команда "+r.team:"")+". Печать через пару секунд.","ok");setTimeout(poll,600);return}
+    if(r.ok){resetForm();msg("Готово: "+r.name+" "+r.surname+(r.tab?" (таб. "+r.tab+")":" (гость)")+(r.team?" · команда "+r.team:"")+". Печать через пару секунд.","ok");setTimeout(poll,600);return}
     if(r.err==="dup"){LR=r.row;$("dupt").innerHTML="";var b=document.createElement("b");b.textContent=(r.name||n)+" "+(r.surname||s);
       $("dupt").appendChild(document.createTextNode("Уже зарегистрирован(а) сегодня: "));$("dupt").appendChild(b);
       $("dupt").appendChild(document.createTextNode((r.team?" · "+r.team:"")+". Новая строка не добавлена."));$("dupm").style.display="block";msg("");return}
-    msg(r.err==="bad"?"Только латинские буквы, как в паспорте":"Не сохранилось: "+r.err,"bad")})
-  .catch(function(){offline(s,n)})
+    msg(r.err==="need"?"Табельного нет в списке — впишите имя и фамилию (гость)":r.err==="bad"?"Только латинские буквы, как в паспорте":"Не сохранилось: "+r.err,"bad")})
+  .catch(function(){if(s&&n&&isLat(s)&&isLat(n))offline(s,n);else msg("Нет связи с сервером. Впишите имя и фамилию латиницей — напечатаем без связи.","bad")})
   .then(function(){$("add").disabled=false})};
 $("rpb").onclick=function(){if(!LR)return;$("rpb").disabled=true;
   api("reprint","&row="+LR).then(function(r){return r.text()}).then(function(x){x=x.trim();
-    if(x==="ok"){$("dupm").style.display="none";$("ms").value=$("mn").value="";msg("Отправлено на повторную печать","ok");setTimeout(poll,600)}
+    if(x==="ok"){$("dupm").style.display="none";resetForm();msg("Отправлено на повторную печать","ok");setTimeout(poll,600)}
     else msg(x==="wait"?"Повтор уже отправлен, подождите 30 секунд":x==="notfound"?"Регистрация не найдена — возможно, её удалили":"Ошибка: "+x,"bad")})
   .catch(function(){msg("Нет связи, попробуйте ещё раз","bad")}).then(function(){$("rpb").disabled=false})};
 
 // удалить регистрацию (свои тесты или ошибка): строка исчезнет и из таблицы Google через ~20 с, человек сможет зарегистрироваться заново
 $("delb").onclick=function(){if(!LR)return;if(!confirm("Удалить эту регистрацию? Человек сможет зарегистрироваться заново."))return;$("delb").disabled=true;
   api("del","&row="+LR).then(function(r){return r.text()}).then(function(x){x=x.trim();
-    if(x==="ok"){$("dupm").style.display="none";$("ms").value=$("mn").value="";LR=0;msg("Регистрация удалена","ok");setTimeout(poll,300)}
+    if(x==="ok"){$("dupm").style.display="none";resetForm();LR=0;msg("Регистрация удалена","ok");setTimeout(poll,300)}
     else msg(x==="notfound"?"Уже удалена":"Ошибка: "+x,"bad")})
   .catch(function(){msg("Нет связи, попробуйте ещё раз","bad")}).then(function(){$("delb").disabled=false})};
 
@@ -249,7 +293,7 @@ function d0(){return 5*3600000}   // время Астаны (UTC+5)
 function offline(s,n){var a=offList();
   for(var i=0;i<a.length;i++)if(a[i].surname===s&&a[i].name===n){msg("Уже записан(а) без связи: "+s+" "+n+". Повторно печатаем.","bad");q.push(a[i]);next();return}
   var p={surname:s,name:n,team:pickTeam(),time:hhmm()};a.push(p);offSave(a);
-  $("ms").value=$("mn").value="";msg("Нет связи — бейдж печатается, человек записан на ноутбуке ("+p.team+")","bad");
+  resetForm();msg("Нет связи — бейдж печатается, человек записан на ноутбуке ("+p.team+")","bad");
   q.push(p);next()}
 var syncing=false;
 function syncOff(){if(syncing)return;var a=offList();if(!a.length||!U||!K)return;syncing=true;var p=a[0];
