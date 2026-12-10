@@ -295,8 +295,8 @@ function mtry(){MU.play().then(function(){$("mbtn").style.display="none"}).catch
 function mplay(k){MI=k%4;MU.src="https://forum-music.ars-30-07-1994.workers.dev/s/b"+(MI+1)+".mp3?k="+encodeURIComponent(MK);mtry()}
 MU.addEventListener("ended",function(){mplay(MI+1)});
 MU.addEventListener("error",function(){if(MON)setTimeout(function(){mplay(MI+1)},3000)});   // песня не загрузилась — следующая
-function musicOn(){if(MON||!MK)return;MON=true;mplay(0)}
-$("mbtn").onclick=function(e){e.stopPropagation();MOFF=false;if(!MON){MON=true;mplay(0)}else mtry()};
+function musicOn(){if(MON||!MK)return;MON=true;mplay(2)}   // начинаем с 3-й песни (на воркшопе — с 1-й), дальше 4, 1, 2…
+$("mbtn").onclick=function(e){e.stopPropagation();MOFF=false;if(!MON){MON=true;mplay(2)}else mtry()};
 addEventListener("click",function(){if(MON&&!MOFF&&MU.paused)mtry()},true);
 addEventListener("keydown",function(e){if(e.key==="m"||e.key==="M"||e.key==="ь"||e.key==="Ь"){if(!MON)return;
   if(MU.paused){MOFF=false;mtry()}else{MOFF=true;MU.pause()}}else if(MON&&!MOFF&&MU.paused)mtry()},true);
