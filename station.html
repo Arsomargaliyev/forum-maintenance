@@ -107,6 +107,8 @@ details .card{margin-top:10px}
    <div class="sm" id="wt">&nbsp;</div>
    <div class="st" id="st"><span class="dot"></span><span id="stt">Подключение…</span></div>
    <a class="lnk" href="https://docs.google.com/spreadsheets/d/1sRJ9KfLk2yJe0pypDiUlNJDSQetgPLH8d_pPo4MoCTk/edit" target="_blank" rel="noopener">Открыть таблицу Google ↗</a>
+   <button class="btn o" id="rlast" style="display:none">Распечатать последнего ещё раз</button>
+   <div class="sm" id="rlastn" style="margin-top:6px"></div>
    <div class="q" id="wl"></div>
   </div>
 
@@ -192,8 +194,17 @@ function stat(){var off=offList().length,t=LAST.total;
   $("tot").innerHTML=t===null&&!off?"—":String((t||0)+off)+(off?' <small>('+off+' без связи)</small>':"");
   var n=wait.length+q.length;$("wt").textContent=n?"Ждут печати: "+n:" "}
 function flush(){if(AUTO){q=q.concat(wait);wait=[]}render();stat();next()}
-function next(){if(busy||!q.length)return;busy=true;var r=q.shift();
-  printNow(r,function(){busy=false;stat();next();if(r.row)markDone(r.row,0)})}
+function next(){if(busy&&Date.now()-busyT<20000||!q.length)return;busy=true;busyT=Date.now();var r=q.shift();   // печать «висит» дольше 20 с — не ждём её
+  lastSet(r);printNow(r,function(){busy=false;stat();next();if(r.row)markDone(r.row,0)})}
+/* ---------- «Распечатать последнего ещё раз»: если этикетка не вышла или принтер завис ----------
+   Печатает тут же, с этого ноутбука (без сервера и без 30-секундной паузы), те же 2 этикетки. Помнит и после перезагрузки. */
+var busyT=0,LASTP=null;
+function lastSet(r){if(!r||!r.name)return;LASTP={surname:r.surname,name:r.name,team:r.team||""};ls("c_lastp",JSON.stringify(LASTP));lastShow()}
+function lastShow(){$("rlast").style.display=LASTP?"block":"none";$("rlastn").textContent=LASTP?"Последний: "+LASTP.name+" "+LASTP.surname+(LASTP.team?" · "+LASTP.team:""):""}
+try{LASTP=JSON.parse(ls("c_lastp")||"null")}catch(e){}
+lastShow();
+$("rlast").onclick=function(){if(!LASTP)return;var b=$("rlast");b.disabled=true;setTimeout(function(){b.disabled=false},3000);
+  q.unshift({surname:LASTP.surname,name:LASTP.name,team:LASTP.team});stat();next()};
 // отметка «напечатан» в таблице: если Google занят или не ответил — повторяем (иначе после перезапуска станции бейдж напечатается второй раз)
 function markDone(row,n){api("done","&row="+row).then(function(x){return x.text()}).then(function(t){if(t!=="ok"&&t!=="bad")throw 0})
   .catch(function(){if(n<12)setTimeout(function(){markDone(row,n+1)},Math.min(30000,2000*(n+1)))})}
