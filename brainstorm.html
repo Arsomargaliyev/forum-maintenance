@@ -49,25 +49,28 @@ function fitScr(){var s=Math.min(innerWidth/1920,innerHeight/1080);document.getE
 addEventListener("resize",fitScr);fitScr();
 function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function play(k){i=k%SONGS.length;au.src="https://forum-music.ars-30-07-1994.workers.dev/s/"+SONGS[i]+".mp3?k="+K;au.volume=1;au.play().catch(function(){})}
-au.addEventListener("ended",function(){if(tick)play(i+1)});           // песни по кругу, пока идёт таймер
+au.addEventListener("ended",function(){if(tick&&MUS)play(i+1)});           // песни по кругу, пока идёт таймер
 var fade=null;
 function fadeOut(){clearInterval(fade);var v=au.volume;fade=setInterval(function(){v-=.05;if(v<=0){clearInterval(fade);fade=null;au.pause()}else au.volume=v},150)}
 function upd(){var left=(end-Date.now())/1000;tv.textContent=fmt(left);
-  if(left<=0){clearInterval(tick);tick=null;tm.className="tm end";fadeOut()}}
-// запуск отсчёта на sec секунд. Музыка: если уже играет — продолжается, если стихла — начинается заново.
-function run(sec){end=Date.now()+sec*1000;tm.className="tm";
-  if(fade){clearInterval(fade);fade=null}au.volume=1;
-  if(!au.src)play(0);else if(au.paused)au.play().catch(function(){});
+  if(left<=0){clearInterval(tick);tick=null;tm.className="tm end";if(!au.paused)fadeOut()}}
+// запуск отсчёта на sec секунд. mus=true — с музыкой (если уже играет — продолжается, если стихла — начинается заново),
+// mus=false — без музыки (играющая музыка плавно затихает).
+var MUS=true;
+function run(sec,mus){MUS=mus!==false;end=Date.now()+sec*1000;tm.className="tm";
+  if(MUS){if(fade){clearInterval(fade);fade=null}au.volume=1;
+    if(!au.src)play(0);else if(au.paused)au.play().catch(function(){})}
+  else if(!au.paused&&!fade)fadeOut();
   upd();if(!tick)tick=setInterval(upd,250)}
 var idleDur=DUR;
 // хвост самолёта — 15 минут (в любой момент: заново с 15:00; до первого запуска — сколько набрано на таймере)
 document.querySelector(".tail").addEventListener("click",function(){run(tm.className.indexOf("idle")>=0?idleDur:DUR)});
-// логотип Air Astana — 10 минут (в любой момент: заново с 10:00)
-document.querySelector(".lo").addEventListener("click",function(){run(10*60)});
+// логотип Air Astana — 10 минут БЕЗ музыки (в любой момент: заново с 10:00)
+document.querySelector(".lo").addEventListener("click",function(){run(10*60,false)});
 // сам таймер — +1 минута: идёт — прибавляем; ещё не запускали — 16:00, 17:00…; закончился — новая 1 минута
 tm.addEventListener("click",function(){
   if(tick){end+=60000;upd()}
   else if(tm.className.indexOf("idle")>=0){idleDur+=60;tv.textContent=fmt(idleDur)}
-  else run(60)});
+  else run(60,MUS)});
 </script>
 </body></html>
