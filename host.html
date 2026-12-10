@@ -162,7 +162,7 @@ $("cont").onclick=function(){$("choose").style.display="none";start(false)};
 $("fresh").onclick=function(){$("choose").style.display="none";start(true)};
 if(K){$("err").textContent="Загрузка…";api("qstate").then(function(s){var g=s&&s.g,live=g&&g.gid&&(!g.startAt||s.now<g.startAt+g.n*(g.T+g.R)+120000);
   if(!live){start(true);return}
-  if(!g.startAt){start(false);return}   // лобби открыто, игра не начата — сразу главный экран с QR (вошедшие игроки остаются)
+  if(!g.startAt){start(true);return}    // лобби от прошлого раза (игра не начата) — открываем чистое лобби, старые игроки на телефонах выходят
   var k=Math.floor((s.now-g.startAt)/(g.T+g.R))+1;choose(s.now<g.startAt?"Игра запущена, идёт отсчёт.":k<=g.n?"Сейчас идёт игра: вопрос "+k+" из "+g.n+".":"Игра закончилась, на экране итоги.")})
   .catch(function(){$("err").textContent="Нет связи с сервером. Нажмите «Открыть игру»."})}
 $("now").onclick=function(){musicOn();api("qstart","&delay=16").then(function(g){if(g)G=g})};
@@ -298,6 +298,12 @@ MU.addEventListener("error",function(){if(MON)setTimeout(function(){mplay(MI+1)}
 function musicOn(){if(MON||!MK)return;MON=true;mplay(2)}   // начинаем с 3-й песни (на воркшопе — с 1-й), дальше 4, 1, 2…
 $("mbtn").onclick=function(e){e.stopPropagation();MOFF=false;if(!MON){MON=true;mplay(2)}else mtry()};
 addEventListener("click",function(){if(MON&&!MOFF&&MU.paused)mtry()},true);
+/* Ведущий закрыл страницу (или обновил её) — игра на телефонах заканчивается: открываем на сервере новую пустую игру,
+   телефоны видят, что их игры больше нет, и показывают «Игра завершена ведущим». Зайдя снова, ведущий попадёт в пустое лобби. */
+var CLOSED=false;
+function closeGame(){if(CLOSED||!K||!G)return;CLOSED=true;var u=U+"?action=qopen&min=0&key="+encodeURIComponent(K);
+  try{if(!(navigator.sendBeacon&&navigator.sendBeacon(u)))fetch(u,{keepalive:true,mode:"no-cors"})}catch(e){}}
+addEventListener("pagehide",closeGame);
 addEventListener("keydown",function(e){if(e.key==="m"||e.key==="M"||e.key==="ь"||e.key==="Ь"){if(!MON)return;
   if(MU.paused){MOFF=false;mtry()}else{MOFF=true;MU.pause()}}else if(MON&&!MOFF&&MU.paused)mtry()},true);
 </script>
