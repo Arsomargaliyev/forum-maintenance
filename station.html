@@ -113,7 +113,7 @@ details .card{margin-top:10px}
    </div>
    <button class="btn" id="add">Зарегистрировать и напечатать</button>
    <div class="msg" id="mm" role="status"></div>
-   <div class="box" id="dupm"><div id="dupt" style="margin-bottom:4px"></div><button class="btn o" id="rpb">Распечатать повторно</button></div>
+   <div class="box" id="dupm"><div id="dupt" style="margin-bottom:4px"></div><div class="r"><button class="btn o" id="rpb">Распечатать повторно</button><button class="btn o" id="delb">Удалить регистрацию</button></div></div>
    <div class="box warn" id="offm">
     <b>Запасной режим: нет связи с таблицей.</b>
     <div class="sm" style="margin-top:6px">Бейджи печатаются, команды раздаются по очереди. Записано только на этом ноутбуке: <b id="offn">0</b> чел. Когда связь вернётся, они уйдут в таблицу сами.</div>
@@ -138,13 +138,13 @@ var TOP=9;
 var DX=-1.5;
 // Настройки зашиты в код (на экране их нет, браузер не может их подменить):
 // этикетка 58×40 мм, ДВЕ одинаковые этикетки на человека, без разворота, автопечать всегда.
-var LW=58,LH=40,TWO=true,FLIP=true,AUTO=true,SKEY="12345",SURL="https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJJYJOQzsit5gA16d4OPZCBN_1TKNJ7IWGGkhOWWg/exec";
+var LW=58,LH=40,TWO=true,FLIP=true,AUTO=true,SKEY="12345",SURL="https://forum-reg.ars-30-07-1994.workers.dev/";   // Cloudflare (запасной — Google: https://script.google.com/macros/s/AKfycbzQtnSgbqqLDmFXDgPs_b5CV8SjHtJJYJOQzsit5gA16d4OPZCBN_1TKNJ7IWGGkhOWWg/exec)
 function ls(a,b){try{if(b===undefined)return localStorage.getItem(a);localStorage.setItem(a,b)}catch(e){return null}}
 function save(){}
 function msg(t,c){var m=$("mm");m.textContent=t;m.className="msg"+(c?" "+c:"")}
 function conn(ok,t){$("st").className="st "+(ok?"on":"off");$("stt").textContent=t}
 function api(a,x){return fetch(U+"?action="+a+"&key="+encodeURIComponent(K)+(x||""))}
-// с таймаутом: Google иногда отвечает очень долго — тогда считаем, что связи нет
+// с таймаутом: сервер не ответил за 25 с — считаем, что связи нет
 function tfetch(url,opt,ms){var c=window.AbortController?new AbortController():null;if(c){opt=opt||{};opt.signal=c.signal;setTimeout(function(){c.abort()},ms||25000)}return fetch(url,opt)}
 
 /* ---------- этикетка ---------- */
@@ -189,13 +189,13 @@ function markDone(row,n){api("done","&row="+row).then(function(x){return x.text(
 function why(m){
   if(/Forum registration/i.test(m))return "ключ не подошёл — проверьте ключ в настройках";
   if(/<|Sign in|accounts\.google/i.test(m))return "скрипт Google просит вход";
-  return "нет интернета или Google недоступен"}
+  return "нет интернета или сервер недоступен"}
 var polling=false;
 function poll(){if(polling)return;polling=true;tfetch(U+"?action=pending&v=2&key="+encodeURIComponent(K),{},20000).then(function(r){return r.text()}).then(function(t){
   var d;try{d=JSON.parse(t)}catch(e){throw new Error(t.slice(0,90))}
   var rows=Array.isArray(d)?d:d.rows;if(d.today){LAST=d.today;ls("c_last",JSON.stringify(LAST))}
   rows.forEach(function(r){var sk=r.row+"|"+(r.rp||"");if(!seen[sk]){seen[sk]=1;wait.push(r)}});
-  flush();conn(true,"Связь с таблицей есть");if(offList().length)syncOff()})
+  flush();conn(true,"Связь с сервером есть");if(offList().length)syncOff()})
   .catch(function(e){conn(false,"Нет связи: "+why(e.message||String(e)));stat()}).then(function(){polling=false})}
 function start(){U=SURL;K=SKEY;
   save();size();clearInterval(timer);poll();timer=setInterval(poll,2000)}
@@ -224,8 +224,15 @@ $("add").onclick=function(){
 $("rpb").onclick=function(){if(!LR)return;$("rpb").disabled=true;
   api("reprint","&row="+LR).then(function(r){return r.text()}).then(function(x){x=x.trim();
     if(x==="ok"){$("dupm").style.display="none";$("ms").value=$("mn").value="";msg("Отправлено на повторную печать","ok");setTimeout(poll,600)}
-    else msg(x==="wait"?"Повтор уже отправлен, подождите 30 секунд":x==="notfound"?"Строка не найдена — возможно, её удалили в таблице":"Ошибка: "+x,"bad")})
+    else msg(x==="wait"?"Повтор уже отправлен, подождите 30 секунд":x==="notfound"?"Регистрация не найдена — возможно, её удалили":"Ошибка: "+x,"bad")})
   .catch(function(){msg("Нет связи, попробуйте ещё раз","bad")}).then(function(){$("rpb").disabled=false})};
+
+// удалить регистрацию (свои тесты или ошибка): строка исчезнет и из таблицы Google через ~20 с, человек сможет зарегистрироваться заново
+$("delb").onclick=function(){if(!LR)return;if(!confirm("Удалить эту регистрацию? Человек сможет зарегистрироваться заново."))return;$("delb").disabled=true;
+  api("del","&row="+LR).then(function(r){return r.text()}).then(function(x){x=x.trim();
+    if(x==="ok"){$("dupm").style.display="none";$("ms").value=$("mn").value="";LR=0;msg("Регистрация удалена","ok");setTimeout(poll,300)}
+    else msg(x==="notfound"?"Уже удалена":"Ошибка: "+x,"bad")})
+  .catch(function(){msg("Нет связи, попробуйте ещё раз","bad")}).then(function(){$("delb").disabled=false})};
 
 /* ---------- запасной режим: нет связи с таблицей ----------
    Бейдж всё равно печатается. Команда — самая маленькая по последним данным из таблицы
