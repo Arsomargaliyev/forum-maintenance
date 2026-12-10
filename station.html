@@ -107,7 +107,7 @@ details .card{margin-top:10px}
    <div class="sm" id="wt">&nbsp;</div>
    <div class="st" id="st"><span class="dot"></span><span id="stt">Подключение…</span></div>
    <a class="lnk" href="https://docs.google.com/spreadsheets/d/1sRJ9KfLk2yJe0pypDiUlNJDSQetgPLH8d_pPo4MoCTk/edit" target="_blank" rel="noopener">Открыть таблицу Google ↗</a>
-   <button class="btn o" id="rlast" style="display:none">Распечатать последнего ещё раз</button>
+   <button class="btn o" id="rlast" disabled>Распечатать последнего ещё раз</button>
    <div class="sm" id="rlastn" style="margin-top:6px"></div>
    <div class="q" id="wl"></div>
   </div>
@@ -200,10 +200,10 @@ function next(){if(busy&&Date.now()-busyT<20000||!q.length)return;busy=true;busy
    Печатает тут же, с этого ноутбука (без сервера и без 30-секундной паузы), те же 2 этикетки. Помнит и после перезагрузки. */
 var busyT=0,LASTP=null;
 function lastSet(r){if(!r||!r.name)return;LASTP={surname:r.surname,name:r.name,team:r.team||""};ls("c_lastp",JSON.stringify(LASTP));lastShow()}
-function lastShow(){$("rlast").style.display=LASTP?"block":"none";$("rlastn").textContent=LASTP?"Последний: "+LASTP.name+" "+LASTP.surname+(LASTP.team?" · "+LASTP.team:""):""}
+function lastShow(){$("rlast").disabled=!LASTP;$("rlastn").textContent=LASTP?"Последний: "+LASTP.name+" "+LASTP.surname+(LASTP.team?" · "+LASTP.team:""):"Пока никого не печатали"}
 try{LASTP=JSON.parse(ls("c_lastp")||"null")}catch(e){}
 lastShow();
-$("rlast").onclick=function(){if(!LASTP)return;var b=$("rlast");b.disabled=true;setTimeout(function(){b.disabled=false},3000);
+$("rlast").onclick=function(){if(!LASTP)return;var b=$("rlast");b.disabled=true;setTimeout(function(){b.disabled=!LASTP},3000);
   q.unshift({surname:LASTP.surname,name:LASTP.name,team:LASTP.team});stat();next()};
 // отметка «напечатан» в таблице: если Google занят или не ответил — повторяем (иначе после перезапуска станции бейдж напечатается второй раз)
 function markDone(row,n){api("done","&row="+row).then(function(x){return x.text()}).then(function(t){if(t!=="ok"&&t!=="bad")throw 0})
