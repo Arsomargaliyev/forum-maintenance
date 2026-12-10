@@ -129,6 +129,7 @@ button{font:inherit;cursor:pointer}
  <div id="city"><div id="cimg"></div><canvas id="sky"></canvas><div id="fpw"><img id="fp" alt=""><i class="bc"></i><i class="st"></i></div></div>
  <div id="win"><div class="t">WINNER</div><div class="n" id="wn"></div><div class="s" id="ws"></div><div class="p" id="wp"></div></div>
 </div>
+<button id="mbtn" style="display:none;position:fixed;right:2vh;bottom:2vh;z-index:20;padding:1.2vh 2.4vh;font:inherit;font-size:2vh;border-radius:999px;border:2px solid #D2AA76;background:rgba(1,12,24,.85);color:#D2AA76;cursor:pointer">🔊 Включить музыку</button>
 <script>
 var PL="q/plane.webp",U="https://forum-quiz.ars-30-07-1994.workers.dev",K="",$=function(i){return document.getElementById(i)},off=0,G=null,QS=[],rows={},last="",pj=null,running=false,lastJc=0,lastCd=-1;
 var SH=["▲","◆","●","■"];
@@ -148,7 +149,7 @@ function start(fresh){
   (fresh?api("qopen","&min=0"):Promise.resolve({gid:1})).then(function(g){if(!g||!g.gid)throw new Error("сервер вернул: "+JSON.stringify(g).slice(0,100));step=2;$("err").textContent="Шаг 2/3: загружаем вопросы…";return api("qcfgh")})
   .then(function(q){QS=q;step=3;$("err").textContent="Шаг 3/3: синхронизация времени…";return new Promise(function(ok,no){sync(5,null,function(b,e){b?ok(b):no(e)})})})
   .then(function(b){off=b.off;G=b.s.g;$("setup").style.display="none";$("main").style.display="flex";$("host").classList.add("lobbyon");$("qn").textContent="Тіркеу · Регистрация · Registration";
-    clearInterval(pj);pj=setInterval(function(){api("qplayers").then(function(r){$("jc").textContent=r.jc;if(r.jc!==lastJc){lastJc=r.jc;var j=$("jc");j.classList.remove("bump");void j.offsetWidth;j.classList.add("bump")}}).catch(function(){})},2000);
+    clearInterval(pj);pj=setInterval(function(){api("qplayers").then(function(r){$("jc").textContent=r.jc;if(r.jc>0)musicOn();if(r.jc!==lastJc){lastJc=r.jc;var j=$("jc");j.classList.remove("bump");void j.offsetWidth;j.classList.add("bump")}}).catch(function(){})},2000);
     if(!running){running=true;requestAnimationFrame(loop)}})
   .catch(function(e){$("err").textContent="Не удалось открыть игру (шаг "+step+"): "+(e&&e.name==="AbortError"?"сервер не ответил за 40 секунд":(e&&e.message||"ошибка"))});
 }
@@ -164,7 +165,7 @@ if(K){$("err").textContent="Загрузка…";api("qstate").then(function(s){
   if(!g.startAt){start(false);return}   // лобби открыто, игра не начата — сразу главный экран с QR (вошедшие игроки остаются)
   var k=Math.floor((s.now-g.startAt)/(g.T+g.R))+1;choose(s.now<g.startAt?"Игра запущена, идёт отсчёт.":k<=g.n?"Сейчас идёт игра: вопрос "+k+" из "+g.n+".":"Игра закончилась, на экране итоги.")})
   .catch(function(){$("err").textContent="Нет связи с сервером. Нажмите «Открыть игру»."})}
-$("now").onclick=function(){api("qstart","&delay=16").then(function(g){if(g)G=g})};
+$("now").onclick=function(){musicOn();api("qstart","&delay=16").then(function(g){if(g)G=g})};
 function loop(){
   requestAnimationFrame(loop);
   if(!G)return;if(!G.startAt){$("cd").textContent="Барлығы кіргенде бастаймыз · Начнём, когда все войдут · We start when everyone is in";return}
@@ -282,6 +283,23 @@ function flight(){
 }
 function confetti(){var h=$("host");for(var i=0;i<80;i++){var c=document.createElement("div");c.textContent=["🎉","✨","🎊","⭐"][i%4];c.style.cssText="position:fixed;z-index:7;top:-30px;left:"+Math.random()*100+"%;font-size:"+(1.4+Math.random())+"rem";h.appendChild(c);
   c.animate([{transform:"translate(0,0) rotate(0)"},{transform:"translate("+((Math.random()-.5)*200)+"px,"+(innerHeight+60)+"px) rotate("+(360+Math.random()*540)+"deg)"}],{duration:2800+Math.random()*2200,delay:Math.random()*900,easing:"cubic-bezier(.25,.6,.4,1)"}).onfinish=function(){this.effect.target.remove()}}}
+/* ---------- музыка: 4 песни Boarding Music по кругу (как на воркшопе) ----------
+   Включается, как только зашёл первый игрок (или при старте игры), и играет, пока открыта эта страница.
+   Песни — из закрытого хранилища: ключ в ссылке host.html#k=12345&m=… (запоминается на этом компьютере).
+   Если браузер не дал включить звук сам — появляется кнопка «Включить музыку» (или любой щелчок по экрану).
+   Клавиша M — пауза / продолжить. */
+var MK=(location.hash.match(/[#&]m=([\w-]+)/)||[])[1]||"",MU=new Audio(),MI=0,MON=false,MOFF=false;
+try{if(MK)localStorage.setItem("hm",MK);else MK=localStorage.getItem("hm")||""}catch(e){}
+MU.preload="auto";
+function mtry(){MU.play().then(function(){$("mbtn").style.display="none"}).catch(function(){if(!MOFF)$("mbtn").style.display="block"})}
+function mplay(k){MI=k%4;MU.src="https://forum-music.ars-30-07-1994.workers.dev/s/b"+(MI+1)+".mp3?k="+encodeURIComponent(MK);mtry()}
+MU.addEventListener("ended",function(){mplay(MI+1)});
+MU.addEventListener("error",function(){if(MON)setTimeout(function(){mplay(MI+1)},3000)});   // песня не загрузилась — следующая
+function musicOn(){if(MON||!MK)return;MON=true;mplay(0)}
+$("mbtn").onclick=function(e){e.stopPropagation();MOFF=false;if(!MON){MON=true;mplay(0)}else mtry()};
+addEventListener("click",function(){if(MON&&!MOFF&&MU.paused)mtry()},true);
+addEventListener("keydown",function(e){if(e.key==="m"||e.key==="M"||e.key==="ь"||e.key==="Ь"){if(!MON)return;
+  if(MU.paused){MOFF=false;mtry()}else{MOFF=true;MU.pause()}}else if(MON&&!MOFF&&MU.paused)mtry()},true);
 </script>
 </body>
 </html>

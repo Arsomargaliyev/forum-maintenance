@@ -10,12 +10,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:#010B18}
  -webkit-mask:linear-gradient(to right,#000 65%,transparent 100%)}
 .ti{position:absolute;left:280px;top:70px;width:540px}
 .bs{position:absolute;left:858px;top:86px;font-size:66px;line-height:1;letter-spacing:.1em;font-weight:500;background:linear-gradient(180deg,#F0D8A8 0%,#DABD8A 45%,#C2A068 100%);-webkit-background-clip:text;color:transparent;padding:8px 0}
-.lo{position:absolute;right:62px;top:76px;width:270px}
+.lo{position:absolute;right:62px;top:76px;width:270px;cursor:pointer}
 .hl{position:absolute;left:62px;right:62px;top:220px;height:1.5px;background:linear-gradient(90deg,transparent,#D2AA76 15%,#D2AA76 85%,transparent);opacity:.55}
 .sub{position:absolute;left:96px;top:252px}
 .sub small{display:block;font-size:32px;letter-spacing:.3em;color:#cfd8e8;margin-bottom:12px}
 .sub b{display:block;font-size:62px;letter-spacing:.07em;font-weight:500;color:#D2AA76}
-.tm{position:absolute;right:90px;top:244px;width:390px;height:136px;border:2px solid rgba(210,170,118,.7);border-radius:24px;display:flex;align-items:center;justify-content:center;gap:22px;background:rgba(14,38,72,.6)}
+.tm{cursor:pointer;user-select:none;position:absolute;right:90px;top:244px;width:390px;height:136px;border:2px solid rgba(210,170,118,.7);border-radius:24px;display:flex;align-items:center;justify-content:center;gap:22px;background:rgba(14,38,72,.6)}
 .tm svg{width:58px;height:58px;color:#D2AA76;flex:none}
 .tm span{font-size:96px;line-height:1;letter-spacing:.04em;color:#F0D8A8;font-variant-numeric:tabular-nums}
 .tm.idle span{opacity:.55}
@@ -50,11 +50,24 @@ addEventListener("resize",fitScr);fitScr();
 function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function play(k){i=k%SONGS.length;au.src="https://forum-music.ars-30-07-1994.workers.dev/s/"+SONGS[i]+".mp3?k="+K;au.volume=1;au.play().catch(function(){})}
 au.addEventListener("ended",function(){if(tick)play(i+1)});           // песни по кругу, пока идёт таймер
-function fadeOut(){var v=au.volume,f=setInterval(function(){v-=.05;if(v<=0){clearInterval(f);au.pause()}else au.volume=v},150)}
+var fade=null;
+function fadeOut(){clearInterval(fade);var v=au.volume;fade=setInterval(function(){v-=.05;if(v<=0){clearInterval(fade);fade=null;au.pause()}else au.volume=v},150)}
 function upd(){var left=(end-Date.now())/1000;tv.textContent=fmt(left);
   if(left<=0){clearInterval(tick);tick=null;tm.className="tm end";fadeOut()}}
-// нажатие на хвост: старт. Во время отсчёта повторное нажатие ничего не делает; после окончания — новый отсчёт.
-document.querySelector(".tail").addEventListener("click",function(){if(tick)return;
-  end=Date.now()+DUR*1000;tm.className="tm";play(0);upd();tick=setInterval(upd,250)});
+// запуск отсчёта на sec секунд. Музыка: если уже играет — продолжается, если стихла — начинается заново.
+function run(sec){end=Date.now()+sec*1000;tm.className="tm";
+  if(fade){clearInterval(fade);fade=null}au.volume=1;
+  if(!au.src)play(0);else if(au.paused)au.play().catch(function(){});
+  upd();if(!tick)tick=setInterval(upd,250)}
+var idleDur=DUR;
+// хвост самолёта — 15 минут (в любой момент: заново с 15:00; до первого запуска — сколько набрано на таймере)
+document.querySelector(".tail").addEventListener("click",function(){run(tm.className.indexOf("idle")>=0?idleDur:DUR)});
+// логотип Air Astana — 10 минут (в любой момент: заново с 10:00)
+document.querySelector(".lo").addEventListener("click",function(){run(10*60)});
+// сам таймер — +1 минута: идёт — прибавляем; ещё не запускали — 16:00, 17:00…; закончился — новая 1 минута
+tm.addEventListener("click",function(){
+  if(tick){end+=60000;upd()}
+  else if(tm.className.indexOf("idle")>=0){idleDur+=60;tv.textContent=fmt(idleDur)}
+  else run(60)});
 </script>
 </body></html>
