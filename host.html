@@ -129,7 +129,6 @@ button{font:inherit;cursor:pointer}
  <div id="city"><div id="cimg"></div><canvas id="sky"></canvas><div id="fpw"><img id="fp" alt=""><i class="bc"></i><i class="st"></i></div></div>
  <div id="win"><div class="t">WINNER</div><div class="n" id="wn"></div><div class="s" id="ws"></div><div class="p" id="wp"></div></div>
 </div>
-<button id="mbtn" style="display:none;position:fixed;right:2vh;bottom:2vh;z-index:20;padding:1.2vh 2.4vh;font:inherit;font-size:2vh;border-radius:999px;border:2px solid #D2AA76;background:rgba(1,12,24,.85);color:#D2AA76;cursor:pointer">🔊 Включить музыку</button>
 <script>
 var PL="q/plane.webp",U="https://forum-quiz.ars-30-07-1994.workers.dev",K="",$=function(i){return document.getElementById(i)},off=0,G=null,QS=[],rows={},last="",pj=null,running=false,lastJc=0,lastCd=-1;
 var SH=["▲","◆","●","■"];
@@ -286,17 +285,17 @@ function confetti(){var h=$("host");for(var i=0;i<80;i++){var c=document.createE
 /* ---------- музыка: 4 песни Boarding Music по кругу (как на воркшопе) ----------
    Включается, как только зашёл первый игрок (или при старте игры), и играет, пока открыта эта страница.
    Песни — из закрытого хранилища: ключ в ссылке host.html#k=12345&m=… (запоминается на этом компьютере).
-   Если браузер не дал включить звук сам — появляется кнопка «Включить музыку» (или любой щелчок по экрану).
+   Звук сам включается, если викторину открыли ярлыком «QUIZ — запустить игру».cmd (Chrome с разрешённым звуком).
+   В обычном Chrome звук может не включиться до первого щелчка по экрану.
    Клавиша M — пауза / продолжить. */
 var MK=(location.hash.match(/[#&]m=([\w-]+)/)||[])[1]||"",MU=new Audio(),MI=0,MON=false,MOFF=false;
 try{if(MK)localStorage.setItem("hm",MK);else MK=localStorage.getItem("hm")||""}catch(e){}
 MU.preload="auto";
-function mtry(){MU.play().then(function(){$("mbtn").style.display="none"}).catch(function(){if(!MOFF)$("mbtn").style.display="block"})}
+function mtry(){MU.play().catch(function(){})}   // без кнопки: ярлык QUIZ (.cmd) запускает Chrome, которому звук разрешён сразу
 function mplay(k){MI=k%4;MU.src="https://forum-music.ars-30-07-1994.workers.dev/s/b"+(MI+1)+".mp3?k="+encodeURIComponent(MK);mtry()}
 MU.addEventListener("ended",function(){mplay(MI+1)});
 MU.addEventListener("error",function(){if(MON)setTimeout(function(){mplay(MI+1)},3000)});   // песня не загрузилась — следующая
 function musicOn(){if(MON||!MK)return;MON=true;mplay(2)}   // начинаем с 3-й песни (на воркшопе — с 1-й), дальше 4, 1, 2…
-$("mbtn").onclick=function(e){e.stopPropagation();MOFF=false;if(!MON){MON=true;mplay(2)}else mtry()};
 addEventListener("click",function(){if(MON&&!MOFF&&MU.paused)mtry()},true);
 /* Ведущий закрыл страницу (или обновил её) — игра на телефонах заканчивается: открываем на сервере новую пустую игру,
    телефоны видят, что их игры больше нет, и показывают «Игра завершена ведущим». Зайдя снова, ведущий попадёт в пустое лобби. */
