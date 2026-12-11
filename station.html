@@ -251,7 +251,7 @@ function render(){$("pqn").textContent=wait.length;$("allb").style.display=!AUTO
   var lastL="";
   list.forEach(function(r,k){var L0=(r.surname||"?").charAt(0);if(L0!==lastL){lastL=L0;var h=document.createElement("div");h.className="lt";h.textContent=L0;el.appendChild(h)}
     var d=document.createElement("div");d.className="pr"+(k===PSEL?" on":"");
-    var b=document.createElement("span");b.textContent=r.surname+" "+r.name;var m=document.createElement("small");m.textContent=(r.team?r.team:"")+(r.tab?" · ID "+r.tab:"")+(r.rp?" · повтор":"");
+    var b=document.createElement("span");b.textContent=r.surname+" "+r.name;var m=document.createElement("small");m.textContent=[r.team||"",r.tab?"ID "+r.tab:"",r.rp?"повтор":""].filter(Boolean).join(" · ");
     d.appendChild(b);d.appendChild(m);d.onclick=function(){printRow(r)};el.appendChild(d)})}
 function printRow(r){var k=wait.indexOf(r);if(k<0)return;wait.splice(k,1);q.push(r);$("pqs").value="";PSEL=0;render();stat();next();$("pqs").focus()}
 function priAdd(sn,nm){PRI.push({k:String(sn)+"|"+String(nm),t:Date.now()+120000})}
