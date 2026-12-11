@@ -242,7 +242,7 @@ function printNow(r,cb){show(r);var t=document.title;setTimeout(function(){docum
    Автопечать ВЫКЛ — «по кнопке»: пришедшие ждут в списке, оператор находит человека по фамилии и печатает (Enter).
    То, что оператор сам ввёл на станции (ручная регистрация, «Распечатать повторно»), печатается сразу в любом режиме. */
 AUTO=ls("c_auto")!=="0";
-var PSEL=0,PRI=[],PENDN=0;
+var PSEL=0,PRI=[],PENDN=0,FIRSTP=false;
 function pqFilter(){var f=clean($("pqs").value||"");if(!f)return wait.slice();
   return wait.filter(function(r){var a=(r.surname+" "+r.name).toUpperCase();return a.indexOf(f)===0||a.split(/[\s\-]+/).some(function(w){return w.indexOf(f)===0})||(r.name+" "+r.surname).toUpperCase().indexOf(f)===0||String(r.tab||"").toUpperCase().indexOf(f)===0})}
 function render(){$("pqn").textContent=wait.length;$("allb").style.display=!AUTO&&wait.length>1?"":"none";$("allb").textContent="Напечатать всех ("+wait.length+")";if(AUTO)return;
@@ -321,6 +321,10 @@ function poll(){if(polling)return;polling=true;tfetch(U+"?action=pending&v=2&key
   rows.forEach(function(r){var sk=r.row+"|"+(r.rp||"");if(dn[r.row])return;if(!seen[sk]){seen[sk]=1;
     wait=wait.filter(function(w){return w.row!==r.row});          // повторная печать того же человека — одна строка
     if(priTake(r))q.push(r);else wait.push(r)}});
+  // защита при запуске: в автопечати, а уже ждут больше 3 человек (зарегистрировались, пока станция была выключена) —
+  // не печатаем всех разом, переключаемся на «по кнопке»
+  if(!FIRSTP){FIRSTP=true;if(AUTO&&wait.length>3){AUTO=false;ls("c_auto","0");uiAuto();
+    msg("Пока станция была выключена, зарегистрировались "+wait.length+" чел. — включена печать по кнопке. Напечатать всех: «Напечатать всех».","bad")}}
   flush();conn(true,"Связь с сервером есть");if(offList().length)syncOff()})
   .catch(function(e){conn(false,"Нет связи: "+why(e.message||String(e)));stat()}).then(function(){polling=false})}
 function start(){U=SURL;K=SKEY;setTimeout(doneResend,1500);
