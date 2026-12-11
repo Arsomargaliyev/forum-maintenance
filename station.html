@@ -142,9 +142,9 @@ details .card{margin-top:10px}
  <div class="grid">
   <!-- слева: сколько зарегистрировано + таблица -->
   <div class="card cnt">
-   <div class="sm">Зарегистрировано сегодня</div>
+   <div class="sm">Пришли сегодня (бейдж выдан)</div>
    <div class="num" id="tot">—</div>
-   <div class="prn">Напечатано: <b id="prn">—</b></div>
+   <div class="prn">Записались, ещё не подошли: <b id="prn">—</b></div>
    <div class="sm" id="wt" style="display:none"></div>
    <div class="st" id="st"><span class="dot"></span><span id="stt">Подключение…</span></div>
    <div class="r cbt"><a class="lnk" href="https://docs.google.com/spreadsheets/d/1sRJ9KfLk2yJe0pypDiUlNJDSQetgPLH8d_pPo4MoCTk/edit" target="_blank" rel="noopener">Таблица ↗</a>
@@ -272,12 +272,21 @@ $("pqs").addEventListener("keydown",function(e){var list=pqFilter().sort(functio
   else if(e.key==="Enter"){e.preventDefault();if(list[PSEL])printRow(list[PSEL])}
   else if(e.key==="Escape"){$("pqs").value="";PSEL=0;render()}});
 function stat(){var off=offList().length,t=LAST.total;
-  $("tot").innerHTML=t===null&&!off?"—":String((t||0)+off)+(off?' <small>('+off+' без связи)</small>':"");
-  $("prn").textContent=t===null?"—":String(Math.max(0,(t||0)-PENDN-q.length)+off);
+  var pd=LAST.printed!=null?LAST.printed:Math.max(0,(t||0)-PENDN);
+  $("tot").innerHTML=t===null&&!off?"—":String(pd+off)+(off?' <small>('+off+' без связи)</small>':"");
+  $("prn").textContent=t===null?"—":String(Math.max(0,(t||0)-pd));
   var n=wait.length+q.length;$("wt").textContent=n?"Ждут печати: "+n:" "}
 function flush(){if(AUTO){q=q.concat(wait);wait=[]}render();stat();next()}
 function next(){if(busy&&Date.now()-busyT<20000||!q.length)return;busy=true;busyT=Date.now();var r=q.shift();   // печать «висит» дольше 20 с — не ждём её
-  lastSet(r);printNow(r,function(){busy=false;stat();next();if(r.row)markDone(r.row,0)})}
+  withTeam(r,function(){lastSet(r);printNow(r,function(){busy=false;stat();next();if(r.row)markDone(r.row,0)})})}
+// Команда выдаётся в момент печати (сервер: самые маленькие среди пришедших, разводит один кост-центр).
+// Нет ответа за 3,5 с — выбираем сами (как в запасном режиме) и сообщаем серверу.
+function withTeam(r,cb){if(!r.row||r.team){cb();return}var fin=false;
+  function own(){r.team=pickTeam();api("take","&row="+r.row+"&team="+r.team).catch(function(){})}
+  var to=setTimeout(function(){if(fin)return;fin=true;own();cb()},3500);
+  api("take","&row="+r.row).then(function(x){return x.json()}).then(function(d){if(fin)return;fin=true;clearTimeout(to);
+    if(d&&typeof d.team==="string")r.team=d.team;else own();cb()})
+  .catch(function(){if(fin)return;fin=true;clearTimeout(to);own();cb()})}
 /* ---------- «Распечатать последнего ещё раз»: если этикетка не вышла или принтер завис ----------
    Печатает тут же, с этого ноутбука (без сервера и без 30-секундной паузы), те же 2 этикетки. Помнит и после перезагрузки. */
 var busyT=0,LASTP=null;
