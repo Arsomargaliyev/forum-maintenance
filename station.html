@@ -63,6 +63,14 @@ input:focus{outline:2px solid var(--gold);border-color:transparent}
 .q .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(210,170,118,.18)}
 .q .row span{flex:1}.q .row button{flex:none;width:auto;margin:0;padding:8px 16px;font-size:.9rem}
 .chk{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:.92rem;cursor:pointer}.chk input{margin-top:3px;accent-color:#D2AA76}
+/* режим «по кнопке»: список ждущих печати + поиск по фамилии */
+#pcard{margin-top:16px}.pqh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#autob{width:auto;margin:0;padding:12px 20px}#autob.on{background:var(--gold);color:#24180a}
+#pqs{margin-top:12px;font-size:1.4rem;text-transform:uppercase;letter-spacing:.04em}
+#pql{margin-top:10px;max-height:52vh;overflow:auto}
+#pql .pr{display:flex;gap:14px;align-items:baseline;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:1.35rem;letter-spacing:.03em;border-top:1px solid rgba(210,170,118,.12)}
+#pql .pr.on{background:rgba(210,170,118,.25);outline:2px solid var(--gold)}#pql .pr small{color:var(--muted);font-size:.9rem;letter-spacing:0}
+#pql .pr:hover{background:rgba(210,170,118,.14)}
 details{margin-top:16px}
 summary{cursor:pointer;color:var(--muted);font-size:.92rem;padding:6px 0}
 details .card{margin-top:10px}
@@ -135,6 +143,17 @@ details .card{margin-top:10px}
   </div>
  </div>
 
+ <!-- печать по кнопке: люди регистрируются с телефона в очереди, бейдж печатается, когда человек подошёл -->
+ <div class="card" id="pcard">
+  <div class="pqh"><h2 style="margin:0"><span id="pqm"></span> · ждут печати: <span id="pqn" style="color:var(--gold)">0</span></h2><button class="btn o" id="autob"></button></div>
+  <div class="sm" id="pqhint" style="margin-top:6px"></div>
+  <div id="pqbody">
+   <input type="text" id="pqs" placeholder="Фамилия или имя — первые буквы" autocomplete="off" spellcheck="false">
+   <div class="sm" style="margin-top:6px">Enter — печать выделенного · ↑ ↓ — выбрать · можно нажать на строку мышью</div>
+   <div id="pql"></div>
+  </div>
+ </div>
+
 </div>
 <div id="prev"><div id="badge">
  <div class="pg" id="p1"><div class="lab"><div class="n" id="aN"></div><div class="s" id="aS"></div><div class="tm" id="aT"></div></div></div>
@@ -185,11 +204,36 @@ function show(r){size();
 // при печати пустой заголовок — даже если в Chrome включены колонтитулы, названия страницы не будет
 function printNow(r,cb){show(r);var t=document.title;setTimeout(function(){document.title=" ";window.print();document.title=t;setTimeout(cb,700)},150)}
 
-/* ---------- очередь печати ---------- */
-function render(){var el=$("wl");el.textContent="";wait.forEach(function(r){var d=document.createElement("div");d.className="row";
-  var s=document.createElement("span");s.textContent=r.surname+" "+r.name+(r.team?" · "+r.team:"");
-  var b=document.createElement("button");b.className="btn o";b.textContent="Печать";b.onclick=function(){wait.splice(wait.indexOf(r),1);q.push(r);render();stat();next()};
-  d.appendChild(s);d.appendChild(b);el.appendChild(d)})}
+/* ---------- очередь печати ----------
+   Автопечать ВКЛ — всё, что пришло с телефонов, печатается само (как 9.12).
+   Автопечать ВЫКЛ — «по кнопке»: пришедшие ждут в списке, оператор находит человека по фамилии и печатает (Enter).
+   То, что оператор сам ввёл на станции (ручная регистрация, «Распечатать повторно»), печатается сразу в любом режиме. */
+AUTO=ls("c_auto")!=="0";
+var PSEL=0,PRI=[];
+function pqFilter(){var f=clean($("pqs").value||"");if(!f)return wait.slice();
+  return wait.filter(function(r){var a=(r.surname+" "+r.name).toUpperCase();return a.indexOf(f)===0||a.split(/[\s\-]+/).some(function(w){return w.indexOf(f)===0})||(r.name+" "+r.surname).toUpperCase().indexOf(f)===0})}
+function render(){$("pqn").textContent=wait.length;if(AUTO)return;
+  var list=pqFilter(),el=$("pql");if(PSEL>=list.length)PSEL=Math.max(0,list.length-1);el.textContent="";
+  if(!list.length){var e=document.createElement("div");e.className="sm";e.style.padding="10px 4px";e.textContent=wait.length?"Не найдено. Нет в списке — ручная регистрация выше.":"Пока никого. Зарегистрированные с телефона появятся здесь.";el.appendChild(e);return}
+  list.forEach(function(r,k){var d=document.createElement("div");d.className="pr"+(k===PSEL?" on":"");
+    var b=document.createElement("span");b.textContent=r.surname+" "+r.name;var m=document.createElement("small");m.textContent=(r.team?r.team:"")+(r.rp?" · повтор":"");
+    d.appendChild(b);d.appendChild(m);d.onclick=function(){printRow(r)};el.appendChild(d)})}
+function printRow(r){var k=wait.indexOf(r);if(k<0)return;wait.splice(k,1);q.push(r);$("pqs").value="";PSEL=0;render();stat();next();$("pqs").focus()}
+function priAdd(sn,nm){PRI.push({k:String(sn)+"|"+String(nm),t:Date.now()+120000})}
+function priTake(r){var t=Date.now();PRI=PRI.filter(function(p){return p.t>t});
+  for(var i=0;i<PRI.length;i++)if(PRI[i].k===r.surname+"|"+r.name){PRI.splice(i,1);return true}return false}
+function uiAuto(){$("pqm").textContent=AUTO?"Автопечать":"Печать по кнопке";var b=$("autob");b.className="btn o"+(AUTO?" on":"");b.textContent=AUTO?"Перейти на печать по кнопке":"Включить автопечать";
+  $("pqbody").style.display=AUTO?"none":"block";
+  $("pqhint").textContent=AUTO?"Всё, что приходит с телефонов, печатается само. Нажмите кнопку справа, чтобы печатать по одному — когда человек подошёл.":"Человек подошёл → спросите фамилию → наберите первые буквы → Enter. Его 2 этикетки выйдут сразу.";render()}
+$("autob").onclick=function(){
+  if(!AUTO){if(wait.length&&!confirm("Включить автопечать? Сразу напечатаются все ждущие: "+wait.length+" чел."))return;AUTO=true}
+  else AUTO=false;
+  ls("c_auto",AUTO?"1":"0");uiAuto();flush();if(!AUTO)$("pqs").focus()};
+$("pqs").addEventListener("input",function(){PSEL=0;render()});
+$("pqs").addEventListener("keydown",function(e){var list=pqFilter();
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(list.length){PSEL=(PSEL+(e.key==="ArrowDown"?1:list.length-1))%list.length;render()}}
+  else if(e.key==="Enter"){e.preventDefault();if(list[PSEL])printRow(list[PSEL])}
+  else if(e.key==="Escape"){$("pqs").value="";PSEL=0;render()}});
 function stat(){var off=offList().length,t=LAST.total;
   $("tot").innerHTML=t===null&&!off?"—":String((t||0)+off)+(off?' <small>('+off+' без связи)</small>':"");
   var n=wait.length+q.length;$("wt").textContent=n?"Ждут печати: "+n:" "}
@@ -216,7 +260,11 @@ var polling=false;
 function poll(){if(polling)return;polling=true;tfetch(U+"?action=pending&v=2&key="+encodeURIComponent(K),{},20000).then(function(r){return r.text()}).then(function(t){
   var d;try{d=JSON.parse(t)}catch(e){throw new Error(t.slice(0,90))}
   var rows=Array.isArray(d)?d:d.rows;if(d.today){LAST=d.today;ls("c_last",JSON.stringify(LAST))}
-  rows.forEach(function(r){var sk=r.row+"|"+(r.rp||"");if(!seen[sk]){seen[sk]=1;wait.push(r)}});
+  var live={};rows.forEach(function(r){live[r.row]=1});
+  wait=wait.filter(function(w){return !w.row||live[w.row]});   // напечатан на другой станции или удалён — убираем из списка
+  rows.forEach(function(r){var sk=r.row+"|"+(r.rp||"");if(!seen[sk]){seen[sk]=1;
+    wait=wait.filter(function(w){return w.row!==r.row});          // повторная печать того же человека — одна строка
+    if(priTake(r))q.push(r);else wait.push(r)}});
   flush();conn(true,"Связь с сервером есть");if(offList().length)syncOff()})
   .catch(function(e){conn(false,"Нет связи: "+why(e.message||String(e)));stat()}).then(function(){polling=false})}
 function start(){U=SURL;K=SKEY;
@@ -224,7 +272,7 @@ function start(){U=SURL;K=SKEY;
 
 /* ---------- ручная регистрация: по табельному / из подсказок / гость ----------
    Подсказки — запрос на сервер (до 8 человек по первым буквам), весь список на станцию не скачивается. */
-var LR=0,EID=0,SUG=[],SI=-1,ST=null,TT=null,TAB=null;   // EID — человек, выбранный из подсказок; TAB — кто по табельному (false — нет в списке)
+var LR=0,LRN=null,EID=0,SUG=[],SI=-1,ST=null,TT=null,TAB=null;   // EID — человек, выбранный из подсказок; TAB — кто по табельному (false — нет в списке)
 function clean(s){return s.trim().toUpperCase().replace(/\s+/g," ")}
 function isLat(s){return /^[A-Z][A-Z '\-]*$/.test(s)}
 function tabv(){return $("mt").value.replace(/\s+/g,"").toUpperCase()}
@@ -269,8 +317,8 @@ $("add").onclick=function(){
   $("add").disabled=true;msg("Регистрируем…");
   tfetch(U,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:K,rows:[row]})})
   .then(function(r){return r.text()}).then(function(x){var r;try{r=JSON.parse(x)}catch(e){throw new Error("google")}
-    if(r.ok){resetForm();msg("Готово: "+r.name+" "+r.surname+(r.tab?" (таб. "+r.tab+")":" (гость)")+(r.team?" · команда "+r.team:"")+". Печать через пару секунд.","ok");setTimeout(poll,600);return}
-    if(r.err==="dup"){LR=r.row;$("dupt").innerHTML="";var b=document.createElement("b");b.textContent=(r.name||n)+" "+(r.surname||s);
+    if(r.ok){priAdd(r.surname,r.name);resetForm();msg("Готово: "+r.name+" "+r.surname+(r.tab?" (таб. "+r.tab+")":" (гость)")+(r.team?" · команда "+r.team:"")+". Печать через пару секунд.","ok");setTimeout(poll,600);return}
+    if(r.err==="dup"){LR=r.row;LRN=[r.surname||s,r.name||n];$("dupt").innerHTML="";var b=document.createElement("b");b.textContent=(r.name||n)+" "+(r.surname||s);
       $("dupt").appendChild(document.createTextNode("Уже зарегистрирован(а) сегодня: "));$("dupt").appendChild(b);
       $("dupt").appendChild(document.createTextNode((r.team?" · "+r.team:"")+". Новая строка не добавлена."));$("dupm").style.display="block";msg("");return}
     msg(r.err==="need"?"Табельного нет в списке — впишите имя и фамилию (гость)":r.err==="bad"?"Только латинские буквы, как в паспорте":"Не сохранилось: "+r.err,"bad")})
@@ -278,7 +326,7 @@ $("add").onclick=function(){
   .then(function(){$("add").disabled=false})};
 $("rpb").onclick=function(){if(!LR)return;$("rpb").disabled=true;
   api("reprint","&row="+LR).then(function(r){return r.text()}).then(function(x){x=x.trim();
-    if(x==="ok"){$("dupm").style.display="none";resetForm();msg("Отправлено на повторную печать","ok");setTimeout(poll,600)}
+    if(x==="ok"){if(LRN)priAdd(LRN[0],LRN[1]);$("dupm").style.display="none";resetForm();msg("Отправлено на повторную печать","ok");setTimeout(poll,600)}
     else msg(x==="wait"?"Повтор уже отправлен, подождите 30 секунд":x==="notfound"?"Регистрация не найдена — возможно, её удалили":"Ошибка: "+x,"bad")})
   .catch(function(){msg("Нет связи, попробуйте ещё раз","bad")}).then(function(){$("rpb").disabled=false})};
 
@@ -320,7 +368,7 @@ $("offd").onclick=function(){var a=offList(),t="﻿Фамилия;Имя;Ком�
 /* ---------- запуск: сам, если ключ уже введён ---------- */
 try{LAST=JSON.parse(ls("c_last")||"null")||LAST}catch(e){}
 var PV={surname:"KASSYMOVA",name:"AIGERIM",team:"IST"};
-show(PV);offSave(offList());
+show(PV);offSave(offList());uiAuto();
 if(document.fonts&&document.fonts.load)document.fonts.load('700 10px "LabelInter"').then(function(){show(PV)});
 start();
 </script>
