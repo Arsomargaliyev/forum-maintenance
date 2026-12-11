@@ -98,7 +98,7 @@ input[type=text]:focus{outline:2px solid var(--gold);border-color:transparent}
   <div class="card">
     <h2 id="t_h"></h2>
     <p class="hint" id="t_hint"></p>
-    <label for="tb" id="t_lab"></label><input type="text" id="tb" inputmode="numeric" autocapitalize="characters" autocomplete="off" placeholder="12345">
+    <label for="tb" id="t_lab"></label><input type="text" id="tb" inputmode="numeric" autocapitalize="characters" autocomplete="off">
     <div class="err" id="err" role="alert"></div>
     <button class="send" id="send"></button>
   </div>
@@ -132,21 +132,21 @@ var ENDPOINT="https://forum-reg.ars-30-07-1994.workers.dev/";   // сервер 
 var $=function(i){return document.getElementById(i)},LT="";
 // Три языка: человек выбирает на первом экране, дальше всё на нём. Название форума — всегда на английском (картинка).
 var L={
- kk:{h:"Тіркеу",hint:"Тек табель нөміріңізді енгізіңіз.",lab:"Табель нөмірі",send:"Тіркелу",chk:"Тексерілуде…",wait:"Тіркеп жатырмыз…",need:"Табель нөмірін енгізіңіз",
+ kk:{h:"Тіркеу",hint:"Тек ID нөміріңізді енгізіңіз.",lab:"ID",send:"Тіркелу",chk:"Тексерілуде…",wait:"Тіркеп жатырмыз…",need:"ID нөмірін енгізіңіз",
   fail:"Сақтау мүмкін болмады, қайталап көріңіз немесе тіркеу орнына барыңыз",ok:"Сіз тіркелдіңіз!",okb:"Тіркеу орнына барып, бейджіңізді алыңыз.",
   dup:"Сіз бұрын тіркелгенсіз",rp:"Қайта басып шығару",sent:"Басып шығаруға жіберілді, тіркеу орнына барыңыз",w30:"Жіберілді. 30 секундтан кейін қайталауға болады",
   errd:"Қате, тіркеу орнына барыңыз",net:"Байланыс жоқ, қайталап көріңіз",
-  bad:"Деректерді тексеріңіз",notfound:"Табель нөмірі қызметкерлер тізімінен табылмады. Нөмірді тексеріңіз немесе тіркеу орнына барыңыз."},
- ru:{h:"Регистрация",hint:"Введите только табельный номер.",lab:"Табельный номер",send:"Зарегистрироваться",chk:"Проверяем…",wait:"Регистрируем…",need:"Введите табельный номер",
+  bad:"Деректерді тексеріңіз",notfound:"ID қызметкерлер тізімінен табылмады. Нөмірді тексеріңіз немесе тіркеу орнына барыңыз."},
+ ru:{h:"Регистрация",hint:"Введите только ваш ID.",lab:"ID",send:"Зарегистрироваться",chk:"Проверяем…",wait:"Регистрируем…",need:"Введите ID",
   fail:"Не удалось сохранить, попробуйте ещё раз или подойдите к стойке",ok:"Вы зарегистрированы!",okb:"Пройдите к стойке и заберите бейдж.",
   dup:"Вы уже были зарегистрированы",rp:"Распечатать повторно",sent:"Отправлено на печать, пройдите к стойке",w30:"Уже отправлено. Повторить можно через 30 секунд",
   errd:"Ошибка, подойдите к стойке",net:"Нет связи, попробуйте ещё раз",
-  bad:"Проверьте данные",notfound:"Табельный номер не найден в списке сотрудников. Проверьте номер или подойдите к стойке регистрации."},
- en:{h:"Registration",hint:"Enter your employee ID only.",lab:"Employee ID",send:"Register",chk:"Checking…",wait:"Please wait…",need:"Enter your employee ID",
+  bad:"Проверьте данные",notfound:"ID не найден в списке сотрудников. Проверьте номер или подойдите к стойке регистрации."},
+ en:{h:"Registration",hint:"Enter your ID only.",lab:"ID",send:"Register",chk:"Checking…",wait:"Please wait…",need:"Enter your employee ID",
   fail:"Could not save, please try again or go to the registration desk",ok:"You are registered!",okb:"Please collect your badge at the desk.",
   dup:"You are already registered",rp:"Reprint badge",sent:"Sent to printer, please go to the desk",w30:"Already sent. You can repeat in 30 seconds",
   errd:"Error, please go to the desk",net:"No connection, please try again",
-  bad:"Please check your details",notfound:"Employee ID not found. Please check the number or go to the registration desk."}};
+  bad:"Please check your details",notfound:"ID not found. Please check the number or go to the registration desk."}};
 var T=L.ru,ERR=T;
 function texts(){$("t_h").textContent=T.h;$("t_hint").textContent=T.hint;$("t_lab").textContent=T.lab;$("send").textContent=T.send;
   $("t_ok").textContent=T.ok;$("t_okb").textContent=T.okb;$("t_dup").textContent=T.dup;$("again").textContent=T.rp}
