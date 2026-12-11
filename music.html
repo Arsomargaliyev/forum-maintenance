@@ -17,8 +17,8 @@ ol{padding-left:26px;margin:0;line-height:1.9;font-size:16px;color:#c9d6ea}
 li{cursor:pointer}li.on{color:#d9b45b;font-weight:700}
 </style></head><body><div class="w">
 <h1>NQZ Maintenance Forum 2026 — музыка</h1>
-<div class="mode"><button id="mbg">🎵 Фон</button><button id="maw">🏆 Награждение</button></div>
-<div class="now" id="now">Выберите: «Фон» или «Награждение»</div>
+<div class="mode"><button id="mbg">🎵 Фон</button><button id="maw">🏆 Награждение</button><button id="mmid">🔁 Между</button></div>
+<div class="now" id="now">Выберите: «Фон», «Награждение» или «Между»</div>
 <audio id="a" controls preload="auto"></audio>
 <div class="btns"><button id="pv">⏮ Назад</button><button id="pp">▶ Играть</button><button id="nx">Дальше ⏭</button></div>
 <ol id="ls"></ol>
@@ -27,21 +27,38 @@ li{cursor:pointer}li.on{color:#d9b45b;font-weight:700}
 var L={"bg": [{"f": "https://dl.techlib.app/Getting%20Ready/Adventure%20of%20a%20Lifetime%20%5BXsMpXczOIPs%5D.mp3", "t": "Adventure of a Lifetime"}, {"f": "https://dl.techlib.app/Getting%20Ready/CAN%27T%20STOP%20THE%20FEELING%21%20%28from%20DreamWorks%20Animation%27s%20%EF%BC%82TROLLS%EF%BC%82%29%20%5B6p3E7OMw52g%5D.mp3", "t": "CAN'T STOP THE FEELING! (from DreamWorks Animation's \"TROLLS\")"}, {"f": "https://dl.techlib.app/Getting%20Ready/Feel%20It%20Still%20%5BOPKTk5vUtDY%5D.mp3", "t": "Feel It Still"}, {"f": "https://dl.techlib.app/Getting%20Ready/Light%20%26%20Sound%20%5B9_AxR93XI3k%5D.mp3", "t": "Light & Sound"}, {"f": "https://dl.techlib.app/Getting%20Ready/On%20Top%20Of%20The%20World%20%5B026v72OFJJ0%5D.mp3", "t": "On Top Of The World"}, {"f": "https://dl.techlib.app/Getting%20Ready/One%20Kiss%20%5BkYBn2LqGpnw%5D.mp3", "t": "One Kiss"}, {"f": "https://dl.techlib.app/Getting%20Ready/Sugar%20%5BgKylgPPzJHk%5D.mp3", "t": "Sugar"}, {"f": "https://dl.techlib.app/Getting%20Ready/This%20Is%20What%20You%20Came%20For%20%5BzCh4jIWOKrI%5D.mp3", "t": "This Is What You Came For"}, {"f": "https://dl.techlib.app/Getting%20Ready/You%27ve%20Got%20The%20Love%20%5BB54JPZHDoXw%5D.mp3", "t": "You've Got The Love"}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w1.mp3", "t": "Empire Of The Sun - Walking On A Dream", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w3.mp3", "t": "Harry Styles - As It Was", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w4.mp3", "t": "Kanye West - Flashing Lights", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w5.mp3", "t": "Enrique Iglesias - Heartbeat (feat. Nicole Scherzinger)", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w6.mp3", "t": "Sister Sledge - We Are Family", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w7.mp3", "t": "Happy", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w8.mp3", "t": "Imagine Dragons - Shots (Broiler Remix)", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w9.mp3", "t": "Imagine Dragons - Thunder", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w10.mp3", "t": "Coldplay - A Sky Full of Stars", "k": 1}, {"f": "https://forum-music.ars-30-07-1994.workers.dev/s/w11.mp3", "t": "Tame Impala - Dracula", "k": 1}], "aw": [{"f": "https://dl.techlib.app/6.Awards/Earth%2C%20Wind%20%26%20Fire%20-%20Boogie%20Wonderland%20%28Audio%E2%A7%B8Instrumental%29%20%5BRUV6h4u-7vg%5D.mp3", "t": "Earth, Wind & Fire - Boogie Wonderland (Audio/Instrumental)"}, {"f": "https://dl.techlib.app/6.Awards/Safe%20and%20Sound%20%5BjWpZuFM0Qtk%5D.mp3", "t": "Safe and Sound"}]},K=(location.hash.match(/k=([\w-]+)/)||[])[1];
 // песни из своего хранилища (Cloudflare) — только по ссылке с ключом #k=…
 for(var m in L)L[m]=L[m].filter(function(t){if(!t.k)return true;if(!K)return false;t.f+="?k="+K;return true});
+// «Между» — одна песня по кругу с плавной склейкой (конец и начало перекрываются 4 секунды)
+L.mid=[L.aw[0]];
 var cur="bg",T=L.bg,i=0,a=document.getElementById("a"),ls=document.getElementById("ls");
 function src(f){return f}
 function draw(){ls.textContent="";T.forEach(function(t,k){var li=document.createElement("li");li.textContent=t.t;li.onclick=function(){play(k)};ls.appendChild(li)});mark()}
 function mark(){[].forEach.call(ls.children,function(li,n){li.className=n===i&&a.src?"on":""});
-  document.getElementById("mbg").className=cur==="bg"&&a.src?"on":"";document.getElementById("maw").className=cur==="aw"&&a.src?"on":""}
-function play(k){i=(k+T.length)%T.length;a.src=src(T[i].f);a.play().catch(function(){});document.getElementById("now").textContent="♪ "+T[i].t;mark()}
-function mode(m){cur=m;T=L[m];draw();play(0)}
+  var on=a.src||MID;document.getElementById("mbg").className=cur==="bg"&&on?"on":"";document.getElementById("maw").className=cur==="aw"&&on?"on":"";
+  document.getElementById("mmid").className=cur==="mid"&&on?"on":""}
+function play(k){if(cur==="mid")return midStart();i=(k+T.length)%T.length;a.src=src(T[i].f);a.play().catch(function(){});document.getElementById("now").textContent="♪ "+T[i].t;mark()}
+function mode(m){midStop();cur=m;T=L[m];draw();play(0)}
+var MID=false,X=[new Audio(),new Audio()],xi=0,xt=null,xf=null,XF=4;
+function midStop(){MID=false;clearInterval(xt);clearInterval(xf);xf=null;X.forEach(function(x){x.pause()})}
+function midStart(){midStop();a.pause();a.removeAttribute("src");a.load();MID=true;i=0;
+  X.forEach(function(x){if(x.getAttribute("src")!==src(T[0].f)){x.src=src(T[0].f);x.preload="auto"}x.volume=1});
+  xi=0;X[0].currentTime=0;X[0].play().catch(function(){});X[1].pause();
+  document.getElementById("now").textContent="♪ "+T[0].t+" — по кругу";document.getElementById("pp").textContent="⏸ Пауза";mark();
+  xt=setInterval(function(){var c=X[xi],n=X[1-xi];
+    if(xf||!c.duration||c.paused||c.duration-c.currentTime>XF)return;
+    n.currentTime=0.4;n.volume=0;n.play().catch(function(){});var t0=Date.now();   // перекрёстное затухание: громкость по синусу, без провала
+    xf=setInterval(function(){var p=Math.min(1,(Date.now()-t0)/(XF*1000));n.volume=Math.sin(p*Math.PI/2);c.volume=Math.cos(p*Math.PI/2);
+      if(p>=1){clearInterval(xf);xf=null;c.pause();c.volume=1;xi=1-xi}},40)},100)}
 a.addEventListener("ended",function(){play(i+1)});      // по кругу внутри выбранного списка
 a.addEventListener("error",function(){if(a.src)setTimeout(function(){play(i+1)},800)});
 a.addEventListener("play",function(){document.getElementById("pp").textContent="⏸ Пауза"});
 a.addEventListener("pause",function(){document.getElementById("pp").textContent="▶ Играть"});
 document.getElementById("mbg").onclick=function(){mode("bg")};
 document.getElementById("maw").onclick=function(){mode("aw")};
+document.getElementById("mmid").onclick=function(){mode("mid")};
 document.getElementById("nx").onclick=function(){play(i+1)};
 document.getElementById("pv").onclick=function(){play(i-1)};
-document.getElementById("pp").onclick=function(){if(!a.src)return play(0);a.paused?a.play():a.pause()};
+document.getElementById("pp").onclick=function(){
+  if(cur==="mid"){if(!MID)return midStart();var c=X[xi];if(c.paused){c.play();if(xf)X[1-xi].play();this.textContent="⏸ Пауза"}else{X.forEach(function(x){x.pause()});this.textContent="▶ Играть"}return}
+  if(!a.src)return play(0);a.paused?a.play():a.pause()};
 draw();
 </script></body></html>
