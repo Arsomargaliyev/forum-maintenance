@@ -241,7 +241,7 @@ function printNow(r,cb){show(r);var t=document.title;setTimeout(function(){docum
    Автопечать ВКЛ — всё, что пришло с телефонов, печатается само (как 9.12).
    Автопечать ВЫКЛ — «по кнопке»: пришедшие ждут в списке, оператор находит человека по фамилии и печатает (Enter).
    То, что оператор сам ввёл на станции (ручная регистрация, «Распечатать повторно»), печатается сразу в любом режиме. */
-AUTO=ls("c_auto")!=="0";
+AUTO=false;   // станция всегда запускается в режиме «по кнопке»; автопечать — только тумблером
 var PSEL=0,PRI=[],PENDN=0,FIRSTP=false;
 function pqFilter(){var f=clean($("pqs").value||"");if(!f)return wait.slice();
   return wait.filter(function(r){var a=(r.surname+" "+r.name).toUpperCase();return a.indexOf(f)===0||a.split(/[\s\-]+/).some(function(w){return w.indexOf(f)===0})||(r.name+" "+r.surname).toUpperCase().indexOf(f)===0||String(r.tab||"").toUpperCase().indexOf(f)===0})}
