@@ -100,7 +100,8 @@ details .card{margin-top:10px}
  .c{max-width:1280px;height:100%;display:flex;flex-direction:column}
  .hd{flex-direction:row;justify-content:center;align-items:center;gap:18px;margin-bottom:10px}
  .logo{width:110px}.ti{width:260px;margin:0}.sub{margin:0;font-size:.85rem}
- .grid{grid-template-columns:300px 1fr;gap:12px}
+ .two{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .grid{grid-template-columns:1fr;gap:12px;align-content:start;overflow:auto;min-height:0}
  .card{padding:14px 16px;border-radius:16px;position:relative}
  .num{font-size:3.6rem;margin:2px 0 0}
  .prn{font-size:1.15rem;color:var(--muted)}.prn b{color:var(--text);font-weight:600}
@@ -115,12 +116,13 @@ details .card{margin-top:10px}
  .btn{margin-top:10px;padding:11px 12px}
  .msg{margin-top:6px;min-height:1.1em}
  .sug{position:absolute;z-index:5;left:16px;right:16px}
- #pcard{margin-top:12px;flex:1;min-height:0;display:flex;flex-direction:column}
+ #pcard{margin-top:0;min-height:0;display:flex;flex-direction:column}
+ #pql .lt{padding:8px 14px 2px;color:var(--gold);font-size:.95rem;letter-spacing:.1em;border-top:1px solid rgba(210,170,118,.25)}
  #pqbody{flex:1;min-height:0;display:flex;flex-direction:column}
  #pql{flex:1;max-height:none;min-height:0}
  .pqb{display:flex;gap:8px}.pqb .btn{width:auto;margin:0;padding:10px 16px}
  #pqs{margin-top:8px}
- #pqbody>.sm{display:none}
+ #pqbody>.sm{margin-top:4px}
  .num{font-size:3.2rem}
 }
 /* печать: светлая схема, иначе Chrome красит поля вокруг этикетки тёмным (чёрные полосы сверху и снизу) */
@@ -136,6 +138,7 @@ details .card{margin-top:10px}
   <div class="sub">Станция печати бейджей</div>
  </div>
 
+ <div class="two">
  <div class="grid">
   <!-- слева: сколько зарегистрировано + таблица -->
   <div class="card cnt">
@@ -178,9 +181,10 @@ details .card{margin-top:10px}
   <div class="sm" id="pqhint" style="margin-top:6px"></div>
   <div id="pqbody">
    <input type="text" id="pqs" placeholder="Фамилия, имя или ID — первые буквы/цифры" autocomplete="off" spellcheck="false">
-   <div class="sm" style="margin-top:6px">Enter — печать выделенного · ↑ ↓ — выбрать · можно нажать на строку мышью</div>
+   <div class="sm" style="margin-top:6px">Щелчок по человеку — сразу печать · или Enter</div>
    <div id="pql"></div>
   </div>
+ </div>
  </div>
 
 </div>
@@ -242,9 +246,11 @@ var PSEL=0,PRI=[],PENDN=0;
 function pqFilter(){var f=clean($("pqs").value||"");if(!f)return wait.slice();
   return wait.filter(function(r){var a=(r.surname+" "+r.name).toUpperCase();return a.indexOf(f)===0||a.split(/[\s\-]+/).some(function(w){return w.indexOf(f)===0})||(r.name+" "+r.surname).toUpperCase().indexOf(f)===0||String(r.tab||"").toUpperCase().indexOf(f)===0})}
 function render(){$("pqn").textContent=wait.length;$("allb").style.display=!AUTO&&wait.length>1?"":"none";$("allb").textContent="Напечатать всех ("+wait.length+")";if(AUTO)return;
-  var list=pqFilter(),el=$("pql");if(PSEL>=list.length)PSEL=Math.max(0,list.length-1);el.textContent="";
+  var list=pqFilter().sort(function(x,y){return (x.surname+" "+x.name).localeCompare(y.surname+" "+y.name)}),el=$("pql");if(PSEL>=list.length)PSEL=Math.max(0,list.length-1);el.textContent="";
   if(!list.length){var e=document.createElement("div");e.className="sm";e.style.padding="10px 4px";e.textContent=wait.length?"Не найдено. Нет в списке — ручная регистрация выше.":"Пока никого. Зарегистрированные с телефона появятся здесь.";el.appendChild(e);return}
-  list.forEach(function(r,k){var d=document.createElement("div");d.className="pr"+(k===PSEL?" on":"");
+  var lastL="";
+  list.forEach(function(r,k){var L0=(r.surname||"?").charAt(0);if(L0!==lastL){lastL=L0;var h=document.createElement("div");h.className="lt";h.textContent=L0;el.appendChild(h)}
+    var d=document.createElement("div");d.className="pr"+(k===PSEL?" on":"");
     var b=document.createElement("span");b.textContent=r.surname+" "+r.name;var m=document.createElement("small");m.textContent=(r.team?r.team:"")+(r.tab?" · ID "+r.tab:"")+(r.rp?" · повтор":"");
     d.appendChild(b);d.appendChild(m);d.onclick=function(){printRow(r)};el.appendChild(d)})}
 function printRow(r){var k=wait.indexOf(r);if(k<0)return;wait.splice(k,1);q.push(r);$("pqs").value="";PSEL=0;render();stat();next();$("pqs").focus()}
@@ -253,7 +259,7 @@ function priTake(r){var t=Date.now();PRI=PRI.filter(function(p){return p.t>t});
   for(var i=0;i<PRI.length;i++)if(PRI[i].k===r.surname+"|"+r.name){PRI.splice(i,1);return true}return false}
 function uiAuto(){$("pqm").textContent=AUTO?"Автопечать":"Печать по кнопке";var b=$("autob");b.className="btn o"+(AUTO?" on":"");b.textContent=AUTO?"Перейти на печать по кнопке":"Включить автопечать";
   $("pqbody").style.display=AUTO?"none":"flex";
-  $("pqhint").textContent=AUTO?"Всё, что приходит с телефонов, печатается само. Нажмите кнопку справа, чтобы печатать по одному — когда человек подошёл.":"Человек подошёл → спросите фамилию → наберите первые буквы → Enter. Его 2 этикетки выйдут сразу.";render()}
+  $("pqhint").textContent=AUTO?"Всё, что приходит с телефонов, печатается само. Нажмите кнопку справа, чтобы печатать по одному — когда человек подошёл.":"";render()}
 $("autob").onclick=function(){
   if(!AUTO){if(wait.length&&!confirm("Включить автопечать? Сразу напечатаются все ждущие: "+wait.length+" чел."))return;AUTO=true}
   else AUTO=false;
@@ -261,7 +267,7 @@ $("autob").onclick=function(){
 $("allb").onclick=function(){if(!wait.length||!confirm("Напечатать сразу всех ждущих: "+wait.length+" чел.? Этикетки пойдут подряд."))return;
   q=q.concat(wait);wait=[];$("pqs").value="";PSEL=0;render();stat();next()};
 $("pqs").addEventListener("input",function(){PSEL=0;render()});
-$("pqs").addEventListener("keydown",function(e){var list=pqFilter();
+$("pqs").addEventListener("keydown",function(e){var list=pqFilter().sort(function(x,y){return (x.surname+" "+x.name).localeCompare(y.surname+" "+y.name)});
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(list.length){PSEL=(PSEL+(e.key==="ArrowDown"?1:list.length-1))%list.length;render()}}
   else if(e.key==="Enter"){e.preventDefault();if(list[PSEL])printRow(list[PSEL])}
   else if(e.key==="Escape"){$("pqs").value="";PSEL=0;render()}});
