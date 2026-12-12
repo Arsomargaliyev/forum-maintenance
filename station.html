@@ -102,7 +102,7 @@ details .card{margin-top:10px}
  body{padding:10px 14px;height:100vh;box-sizing:border-box;overflow:hidden}
  .c{max-width:1280px;height:100%;display:flex;flex-direction:column}
  .hd{flex-direction:row;justify-content:center;align-items:center;gap:18px;margin-bottom:10px}
- .logo{width:110px}.ti{width:260px;margin:0}.sub{margin:0;font-size:.85rem}
+ .logo{width:170px}.ti{width:420px;margin:0}.sub{display:none}
  .two{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
  .grid{grid-template-columns:1fr;gap:12px;align-content:start;overflow:auto;min-height:0}
  .card{padding:14px 16px;border-radius:16px;position:relative}
@@ -138,7 +138,6 @@ details .card{margin-top:10px}
  <div class="hd">
   <div class="logo" role="img" aria-label="Air Astana"></div>
   <img class="ti" src="q/title.png" alt="NQZ Maintenance Forum 2026">
-  <div class="sub">Станция печати бейджей</div>
  </div>
 
  <div class="two">
@@ -251,10 +250,9 @@ var PSEL=0,PRI=[],PENDN=0,FIRSTP=false;
 function pqFilter(){var f=clean($("pqs").value||"");if(!f)return wait.slice();
   return wait.filter(function(r){var a=(r.surname+" "+r.name).toUpperCase();return a.indexOf(f)===0||a.split(/[\s\-]+/).some(function(w){return w.indexOf(f)===0})||(r.name+" "+r.surname).toUpperCase().indexOf(f)===0||String(r.tab||"").toUpperCase().indexOf(f)===0})}
 function render(){$("pqn").textContent=wait.length;$("allb").style.display=!AUTO&&wait.length>1?"":"none";$("allb").textContent="Напечатать всех ("+wait.length+")";if(AUTO)return;
-  var list=pqFilter().sort(function(x,y){return (x.surname+" "+x.name).localeCompare(y.surname+" "+y.name)}),el=$("pql");if(PSEL>=list.length)PSEL=Math.max(0,list.length-1);el.textContent="";
+  var list=pqFilter().sort(function(x,y){return (x.row||0)-(y.row||0)}),el=$("pql");if(PSEL>=list.length)PSEL=Math.max(0,list.length-1);el.textContent="";
   if(!list.length){var e=document.createElement("div");e.className="sm";e.style.padding="10px 4px";e.textContent=wait.length?"Не найдено. Нет в списке — ручная регистрация выше.":"Пока никого. Зарегистрированные с телефона появятся здесь.";el.appendChild(e);return}
-  var lastL="";
-  list.forEach(function(r,k){var L0=(r.surname||"?").charAt(0);if(L0!==lastL){lastL=L0;var h=document.createElement("div");h.className="lt";h.textContent=L0;el.appendChild(h)}
+  list.forEach(function(r,k){
     var d=document.createElement("div");d.className="pr"+(k===PSEL?" on":"");
     var b=document.createElement("span");b.textContent=r.surname+" "+r.name;var m=document.createElement("small");m.textContent=[r.team||"",r.tab?"ID "+r.tab:"",r.rp?"повтор":""].filter(Boolean).join(" · ");
     d.appendChild(b);d.appendChild(m);d.onclick=function(){printRow(r)};el.appendChild(d)})}
@@ -272,7 +270,7 @@ $("autob").onclick=function(){
 $("allb").onclick=function(){if(!wait.length||!confirm("Напечатать сразу всех ждущих: "+wait.length+" чел.? Этикетки пойдут подряд."))return;
   q=q.concat(wait);wait=[];$("pqs").value="";PSEL=0;render();stat();next()};
 $("pqs").addEventListener("input",function(){PSEL=0;render()});
-$("pqs").addEventListener("keydown",function(e){var list=pqFilter().sort(function(x,y){return (x.surname+" "+x.name).localeCompare(y.surname+" "+y.name)});
+$("pqs").addEventListener("keydown",function(e){var list=pqFilter().sort(function(x,y){return (x.row||0)-(y.row||0)});
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(list.length){PSEL=(PSEL+(e.key==="ArrowDown"?1:list.length-1))%list.length;render()}}
   else if(e.key==="Enter"){e.preventDefault();if(list[PSEL])printRow(list[PSEL])}
   else if(e.key==="Escape"){$("pqs").value="";PSEL=0;render()}});
