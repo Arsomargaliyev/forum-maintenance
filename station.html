@@ -39,7 +39,9 @@ h2{margin:0 0 10px;font-size:1.25rem;font-weight:500}
 /* поля и кнопки */
 label.f{display:block;margin:12px 0 6px;font-size:.95rem}
 input[type=text],input[type=password],input[type=number],input[type=url]{width:100%;font-size:1.15rem;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(1,12,24,.6);color:#fff}
-#ms,#mn,#mt{text-transform:uppercase;letter-spacing:.04em}
+#ms,#mn,#mt,#mq{text-transform:uppercase;letter-spacing:.04em}
+#mq{font-size:1.25rem}
+#gst .r{margin-top:8px}#gst .btn{margin-top:0}
 /* подсказки из списка сотрудников */
 .sug{display:none;margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(1,12,24,.85)}
 .sug button{display:flex;width:100%;gap:10px;align-items:baseline;text-align:left;padding:10px 14px;border:0;border-top:1px solid rgba(210,170,118,.15);background:transparent;color:var(--text);font-size:1.05rem;cursor:pointer}
@@ -156,7 +158,9 @@ details .card{margin-top:10px}
   <!-- справа: ручная регистрация -->
   <div class="card">
    <h2>Ручная регистрация</h2>
-   <div class="r3">
+   <input type="text" id="mq" placeholder="ID, фамилия или имя — начните печатать" autocomplete="off" spellcheck="false">
+   <div class="box" id="gst" style="display:block;display:none"></div>
+   <div class="r3" style="display:none">
     <div><label class="f" for="mt">ID</label><input type="text" id="mt" placeholder="если знает" autocomplete="off" spellcheck="false" inputmode="text"></div>
     <div><label class="f" for="mn">Имя · Name</label><input type="text" id="mn" placeholder="AIGERIM" autocomplete="off" spellcheck="false"></div>
     <div><label class="f" for="ms">Фамилия · Surname</label><input type="text" id="ms" placeholder="KASSYMOVA" autocomplete="off" spellcheck="false"></div>
@@ -164,7 +168,7 @@ details .card{margin-top:10px}
    <div class="who" id="mtw"></div>
    <div class="sug" id="sug" role="listbox"></div>
    <div class="who" id="msw"></div>
-   <button class="btn" id="add">Зарегистрировать и напечатать</button>
+   <button class="btn" id="add">Напечатать</button>
    <div class="msg" id="mm" role="status"></div>
    <div class="box" id="dupm"><div id="dupt" style="margin-bottom:4px"></div><div class="r"><button class="btn o" id="rpb">Распечатать повторно</button><button class="btn o" id="delb">Удалить регистрацию</button></div></div>
    <div class="box warn" id="offm">
@@ -338,14 +342,37 @@ function isLat(s){return /^[A-Z][A-Z '\-]*$/.test(s)}
 function tabv(){return $("mt").value.replace(/\s+/g,"").toUpperCase()}
 function who(id,t,c){$(id).textContent=t||"";$(id).className="who"+(c?" "+c:"")}
 function hideSug(){SUG=[];SI=-1;$("sug").style.display="none";$("sug").textContent=""}
-function resetForm(){$("ms").value=$("mn").value=$("mt").value="";EID=0;TAB=null;who("mtw");who("msw");hideSug();$("mt").focus()}
+function resetForm(){$("ms").value=$("mn").value=$("mt").value=$("mq").value="";EID=0;TAB=null;who("mtw");who("msw");hideSug();$("gst").style.display="none";$("mq").focus()}
 function drawSug(){var b=$("sug");b.textContent="";
   SUG.forEach(function(p,i){var x=document.createElement("button");x.type="button";x.className=i===SI?"on":"";
     var a=document.createElement("span");a.textContent=p.name+" "+p.surname;var t=document.createElement("small");t.textContent="ID "+p.t;
     x.appendChild(a);x.appendChild(t);x.onmousedown=function(e){e.preventDefault();pick(p)};b.appendChild(x)});
   b.style.display=SUG.length?"block":"none"}
-function pick(p){EID=p.id;$("mn").value=p.name;$("ms").value=p.surname;$("mt").value="";TAB=null;who("mtw");hideSug();
-  who("msw","✓ Из списка сотрудников (ID "+p.t+"). Enter — зарегистрировать.","ok");$("add").focus()}
+// выбор из подсказок = сразу регистрация и печать (одно нажатие)
+function pick(p){EID=p.id;$("mn").value=p.name;$("ms").value=p.surname;$("mt").value="";TAB=null;who("mtw");hideSug();$("gst").style.display="none";doAdd()}
+/* ---- одно поле: ID, фамилия или имя ---- */
+var GS="",GN="";
+function qAsk(){clearTimeout(ST);EID=0;$("gst").style.display="none";ST=setTimeout(function(){var q=clean($("mq").value),want=q;
+  if(q.replace(/[^A-Z0-9А-ЯЁӘҒҚҢӨҰҮҺІ]/g,"").length<2){hideSug();who("msw");return}
+  var w=q.split(" "),x=/^\d/.test(q)?"&tab="+encodeURIComponent(q.replace(/\s+/g,"")):"&s="+encodeURIComponent(w[0])+"&n="+encodeURIComponent(w.slice(1).join(" "));
+  api("find",x).then(function(r){return r.json()}).then(function(d){if(clean($("mq").value)!==want)return;
+    SUG=(d&&d.rows)||[];SI=SUG.length?0:-1;drawSug();
+    who("msw",SUG.length?"Щелчок или Enter — сразу печать":/^\d/.test(q)?"По этому ID никого (нужен полный ID)":w.length>1?"В списке нет — Enter: зарегистрировать гостем":"Нет совпадений. Гость — впишите ФАМИЛИЮ и ИМЯ через пробел",SUG.length?"ok":"bad")}).catch(function(){})},180)}
+function gstShow(){var g=$("gst");g.textContent="";var t=document.createElement("div");
+  t.innerHTML="Гость (нет в списке): имя <b></b> · фамилия <b></b>";t.querySelectorAll("b")[0].textContent=GN;t.querySelectorAll("b")[1].textContent=GS;g.appendChild(t);
+  var r=document.createElement("div");r.className="r";var a=document.createElement("button");a.className="btn o";a.textContent="⇄ Поменять местами";
+  a.onclick=function(){var z=GS;GS=GN;GN=z;gstShow()};var b=document.createElement("button");b.className="btn";b.textContent="Напечатать гостя";
+  b.onclick=function(){$("mt").value="";$("ms").value=GS;$("mn").value=GN;EID=0;TAB=null;doAdd()};r.appendChild(a);r.appendChild(b);g.appendChild(r);g.style.display="block"}
+function qSubmit(){var q=clean($("mq").value);$("dupm").style.display="none";
+  if(SUG.length&&SI>=0){pick(SUG[SI]);return}
+  if(!q){msg("Начните печатать ID, фамилию или имя","bad");return}
+  if(/^\d/.test(q)||/\.\d/.test(q)){$("mt").value=q.replace(/\s+/g,"");$("mn").value=$("ms").value="";EID=0;TAB=null;doAdd();return}
+  var w=q.split(" ");if(w.length<2){msg("Нет в списке. Гость — впишите ФАМИЛИЮ и ИМЯ через пробел","bad");return}
+  if(!isLat(w[0])||!isLat(w.slice(1).join(" "))){msg("Гость — латинскими буквами, как в паспорте","bad");return}
+  GS=w[0];GN=w.slice(1).join(" ");gstShow()}
+$("mq").addEventListener("input",qAsk);
+$("mq").addEventListener("keydown",function(e){keys(e,qSubmit)});
+$("mq").addEventListener("blur",function(){setTimeout(function(){if(document.activeElement!==$("mq"))hideSug()},150)});
 function askSug(){clearTimeout(ST);ST=setTimeout(function(){var s=clean($("ms").value),n=clean($("mn").value),want=s+"|"+n;
   if((s+n).replace(/[^A-ZА-ЯЁӘҒҚҢӨҰҮҺІ]/g,"").length<2){hideSug();who("msw");return}
   api("find","&s="+encodeURIComponent(s)+"&n="+encodeURIComponent(n)).then(function(r){return r.json()}).then(function(d){
@@ -368,7 +395,8 @@ $("mt").addEventListener("input",function(){clearTimeout(TT);TAB=null;var t=tabv
     if(p){EID=0;$("mn").value=p.name;$("ms").value=p.surname;hideSug();who("msw");who("mtw","✓ "+p.name+" "+p.surname+" — Enter, чтобы зарегистрировать","ok")}
     else who("mtw",d&&d.err?"":"Такого ID нет в списке. Впишите имя и фамилию — зарегистрируем как гостя.","bad")}).catch(function(){who("mtw")})},350)});
 $("mt").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(TAB)$("add").click();else $("mn").focus()}});
-$("add").onclick=function(){
+$("add").onclick=function(){if(EID||$("gst").style.display==="block"&&$("ms").value)doAdd();else qSubmit()};
+function doAdd(){
   var s=clean($("ms").value),n=clean($("mn").value),t=tabv();$("dupm").style.display="none";hideSug();
   if(!EID&&!t&&(!s||!n)){msg("Впишите ID или имя и фамилию","bad");return}
   if(!EID&&!TAB&&(s||n||!t)&&(!isLat(s)||!isLat(n))){msg(!s||!n?"Впишите и имя, и фамилию":"Только латинские буквы, как в паспорте (например AIGERIM KASSYMOVA)","bad");return}
