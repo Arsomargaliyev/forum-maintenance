@@ -159,7 +159,7 @@ details .card{margin-top:10px}
   <!-- справа: ручная регистрация -->
   <div class="card">
    <h2>Ручная регистрация</h2>
-   <input type="text" id="mq" placeholder="ID, фамилия или имя — начните печатать" autocomplete="off" spellcheck="false">
+   <input type="text" id="mq" placeholder="ID (с 3 цифр), фамилия или имя — начните печатать" autocomplete="off" spellcheck="false">
    <div class="box" id="gst" style="display:block;display:none"></div>
    <div class="r3" style="display:none">
     <div><label class="f" for="mt">ID</label><input type="text" id="mt" placeholder="если знает" autocomplete="off" spellcheck="false" inputmode="text"></div>
@@ -358,7 +358,7 @@ function qAsk(){clearTimeout(ST);EID=0;$("gst").style.display="none";ST=setTimeo
   var w=q.split(" "),x=/^\d/.test(q)?"&tab="+encodeURIComponent(q.replace(/\s+/g,"")):"&s="+encodeURIComponent(w[0])+"&n="+encodeURIComponent(w.slice(1).join(" "));
   api("find",x).then(function(r){return r.json()}).then(function(d){if(clean($("mq").value)!==want)return;
     SUG=(d&&d.rows)||[];SI=SUG.length?0:-1;drawSug();
-    who("msw",SUG.length?"Щелчок или Enter — сразу печать":/^\d/.test(q)?"По этому ID никого (нужен полный ID)":w.length>1?"В списке нет — Enter: зарегистрировать гостем":"Нет совпадений. Гость — впишите ФАМИЛИЮ и ИМЯ через пробел",SUG.length?"ok":"bad")}).catch(function(){})},180)}
+    who("msw",SUG.length?"Щелчок или Enter — сразу печать":/^\d/.test(q)?(q.length<3?"Наберите ещё цифру — подсказки с 3-й цифры":"По этому ID никого"):w.length>1?"В списке нет — Enter: зарегистрировать гостем":"Нет совпадений. Гость — впишите ФАМИЛИЮ и ИМЯ через пробел",SUG.length?"ok":"bad")}).catch(function(){})},180)}
 function gstShow(){var g=$("gst");g.textContent="";var t=document.createElement("div");
   t.innerHTML="Гость (нет в списке): имя <b></b> · фамилия <b></b>";t.querySelectorAll("b")[0].textContent=GN;t.querySelectorAll("b")[1].textContent=GS;g.appendChild(t);
   var r=document.createElement("div");r.className="r";var a=document.createElement("button");a.className="btn o";a.textContent="⇄ Поменять местами";
