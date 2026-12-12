@@ -406,6 +406,9 @@ function doAdd(){
   tfetch(U,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({key:K,rows:[row]})})
   .then(function(r){return r.text()}).then(function(x){var r;try{r=JSON.parse(x)}catch(e){throw new Error("google")}
     if(r.ok){priAdd(r.surname,r.name);resetForm();msg("Готово: "+r.name+" "+r.surname+(r.tab?" (ID "+r.tab+")":" (гость)")+(r.team?" · команда "+r.team:"")+". Печать через пару секунд.","ok");setTimeout(poll,600);return}
+    // зарегистрировался с телефона и ждёт печати — просто печатаем его (без окна «Уже зарегистрирован»)
+    if(r.err==="dup"){var wr=wait.filter(function(w){return w.row===r.row})[0];
+      if(wr){printRow(wr);resetForm();msg("Печатаем: "+wr.name+" "+wr.surname+" (был в списке ждущих)","ok");return}}
     if(r.err==="dup"){LR=r.row;LRN=[r.surname||s,r.name||n];$("dupt").innerHTML="";var b=document.createElement("b");b.textContent=(r.name||n)+" "+(r.surname||s);
       $("dupt").appendChild(document.createTextNode("Уже зарегистрирован(а) сегодня: "));$("dupt").appendChild(b);
       $("dupt").appendChild(document.createTextNode((r.team?" · "+r.team:"")+". Новая строка не добавлена."));$("dupm").style.display="block";msg("");return}
